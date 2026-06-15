@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Scrum para GitHub — Referencia Completa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #0D1117;
+    --bg-card: #161B22;
+    --bg-card-hover: #1C2128;
+    --bg-input: #21262D;
+    --border: #30363D;
+    --border-muted: #21262D;
+    --text-primary: #E6EDF3;
+    --text-secondary: #8B949E;
+    --text-muted: #6E7681;
+    --accent-red: #F78166;
+    --accent-green: #3FB950;
+    --accent-blue: #58A6FF;
+    --accent-orange: #D29922;
+    --accent-purple: #BC8CFF;
+    --accent-yellow: #E3B341;
+    --sidebar-w: 280px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+    z-index: 10;
+  }
+
+  .sidebar-logo svg { flex-shrink: 0; }
+
+  .sidebar-logo-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+
+  .sidebar-logo-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .sidebar-section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 16px 20px 6px;
+  }
+
+  .sidebar-nav { padding: 0 8px 20px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .nav-item:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+  .nav-item.active { background: rgba(88, 166, 255, 0.15); color: var(--accent-blue); }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--border);
+  }
+
+  .nav-item.active .nav-dot { background: var(--accent-blue); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 40px 48px 80px;
+    max-width: 900px;
+  }
+
+  /* ── COMMIT HEADER (signature element) ── */
+  .commit-header {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .commit-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .commit-hash {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent-blue);
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .commit-hash:hover { background: rgba(88,166,255,0.1); }
+
+  .commit-author { color: var(--accent-green); }
+  .commit-time { margin-left: auto; }
+
+  .commit-body { padding: 20px 24px; }
+
+  .commit-body h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .commit-body .lead {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 700px;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-commit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .section-commit-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 6px var(--accent-green);
+  }
+
+  h2 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h2 .h2-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    background: rgba(63, 185, 80, 0.15);
+    color: var(--accent-green);
+    border: 1px solid rgba(63,185,80,0.3);
+    font-family: 'Inter', sans-serif;
+  }
+
+  h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 28px 0 12px;
+  }
+
+  h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 20px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  p { margin-bottom: 14px; color: var(--text-secondary); line-height: 1.75; }
+
+  /* ── CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+
+  .card:hover { border-color: var(--accent-blue); transform: translateY(-1px); }
+
+  .card-icon {
+    font-size: 24px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .card h3 { margin: 0 0 8px; font-size: 14px; }
+  .card p { margin: 0; font-size: 13px; line-height: 1.6; }
+
+  /* ── ROLE CARDS ── */
+  .role-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .role-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .role-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .role-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .role-subtitle { font-size: 13px; color: var(--text-muted); }
+
+  .responsibility-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .responsibility-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 8px 12px;
+    background: var(--bg-input);
+    border-radius: 6px;
+    line-height: 1.5;
+  }
+
+  .responsibility-list li::before {
+    content: '▸';
+    color: var(--accent-blue);
+    flex-shrink: 0;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  /* ── EVENT TIMELINE ── */
+  .event-timeline { position: relative; padding-left: 28px; }
+
+  .event-timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 8px; bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent-blue), var(--border), transparent);
+  }
+
+  .event-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .event-dot {
+    position: absolute;
+    left: -22px; top: 6px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-card);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  .event-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .event-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .event-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .event-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .tag-blue { background: rgba(88,166,255,0.15); color: var(--accent-blue); border: 1px solid rgba(88,166,255,0.3); }
+  .tag-green { background: rgba(63,185,80,0.15); color: var(--accent-green); border: 1px solid rgba(63,185,80,0.3); }
+  .tag-orange { background: rgba(210,153,34,0.15); color: var(--accent-orange); border: 1px solid rgba(210,153,34,0.3); }
+  .tag-red { background: rgba(247,129,102,0.15); color: var(--accent-red); border: 1px solid rgba(247,129,102,0.3); }
+  .tag-purple { background: rgba(188,140,255,0.15); color: var(--accent-purple); border: 1px solid rgba(188,140,255,0.3); }
+
+  .event-card-body { padding: 16px; }
+  .event-card-body p { font-size: 13px; margin-bottom: 8px; }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .code-block-lang {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lang-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .code-block pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .code-block code .k { color: var(--accent-purple); }
+  .code-block code .s { color: var(--accent-green); }
+  .code-block code .c { color: var(--text-muted); font-style: italic; }
+  .code-block code .n { color: var(--accent-blue); }
+  .code-block code .v { color: var(--accent-orange); }
+  .code-block code .h { color: var(--accent-yellow); }
+  .code-block code .ok { color: var(--accent-green); }
+  .code-block code .err { color: var(--accent-red); }
+  .code-block code .sym { color: var(--accent-red); }
+
+  /* ── CALLOUTS ── */
+  .callout {
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout-content { color: var(--text-secondary); }
+  .callout-content strong { color: var(--text-primary); }
+
+  .callout-blue { background: rgba(88,166,255,0.08); border: 1px solid rgba(88,166,255,0.25); }
+  .callout-green { background: rgba(63,185,80,0.08); border: 1px solid rgba(63,185,80,0.25); }
+  .callout-orange { background: rgba(210,153,34,0.08); border: 1px solid rgba(210,153,34,0.25); }
+  .callout-red { background: rgba(247,129,102,0.08); border: 1px solid rgba(247,129,102,0.25); }
+
+  /* ── ARTIFACT TABLE ── */
+  .artifact-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .artifact-box-header {
+    padding: 12px 16px;
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ── TABLES ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 16px 0;
+  }
+
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    text-align: left;
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-muted);
+    color: var(--text-secondary);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  tr:last-child td { border-bottom: none; }
+
+  td strong { color: var(--text-primary); }
+  td code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--bg-input);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--accent-blue);
+  }
+
+  /* ── SPRINT DIAGRAM ── */
+  .sprint-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 24px 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .sprint-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 100px;
+  }
+
+  .sprint-step-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+    min-width: 90px;
+    transition: border-color 0.15s;
+  }
+
+  .sprint-step-box.highlight { border-color: var(--accent-blue); background: rgba(88,166,255,0.07); }
+
+  .sprint-step-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  .sprint-arrow {
+    color: var(--text-muted);
+    font-size: 18px;
+    padding: 0 6px;
+    flex-shrink: 0;
+    margin-top: -14px;
+  }
+
+  /* ── VALUES GRID ── */
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .value-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: default;
+    transition: all 0.2s;
+  }
+
+  .value-pill:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+  .value-pill-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+  .value-pill-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .value-pill-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ── DIFF BLOCK ── */
+  .diff-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .diff-header {
+    padding: 8px 14px;
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .diff-line {
+    padding: 3px 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--text-secondary);
+  }
+
+  .diff-line.add { background: rgba(63,185,80,0.08); color: var(--accent-green); }
+  .diff-line.remove { background: rgba(247,129,102,0.08); color: var(--accent-red); }
+  .diff-line.context { color: var(--text-muted); }
+  .diff-sign { width: 12px; flex-shrink: 0; font-weight: 700; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; margin: 12px 0; }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-muted);
+    transition: background 0.15s;
+    line-height: 1.5;
+  }
+
+  .checklist li:hover { background: var(--bg-card-hover); }
+
+  .check-icon { flex-shrink: 0; font-size: 14px; margin-top: 0px; }
+
+  .checklist li.done { color: var(--text-muted); text-decoration: line-through; }
+  .checklist li.done .check-icon { filter: grayscale(0); }
+
+  /* ── METRICS ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  .metric-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .metric-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .metric-label { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+  /* ── GITHUB LABELS ── */
+  .gh-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 20px;
+    margin: 2px;
+    cursor: default;
+  }
+
+  .gh-label-red { background: #b91c1c33; color: #f87171; border: 1px solid #f8717155; }
+  .gh-label-green { background: #16a34a22; color: #4ade80; border: 1px solid #4ade8055; }
+  .gh-label-blue { background: #1d4ed822; color: #60a5fa; border: 1px solid #60a5fa55; }
+  .gh-label-orange { background: #d9770622; color: #fb923c; border: 1px solid #fb923c55; }
+  .gh-label-purple { background: #7c3aed22; color: #c084fc; border: 1px solid #c084fc55; }
+  .gh-label-yellow { background: #b4530022; color: #fbbf24; border: 1px solid #fbbf2455; }
+  .gh-label-gray { background: #37415122; color: #9ca3af; border: 1px solid #9ca3af55; }
+  .gh-label-pink { background: #db277722; color: #f472b6; border: 1px solid #f472b655; }
+
+  /* ── ANTI-PATTERN ── */
+  .antipattern-list { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+
+  .antipattern-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-red);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 18px;
+  }
+
+  .antipattern-item .ap-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-red);
+    margin-bottom: 6px;
+  }
+
+  .antipattern-item .ap-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; }
+
+  .antipattern-item .ap-fix {
+    font-size: 12px;
+    color: var(--accent-green);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+    margin: 40px 0;
+  }
+
+  /* ── PILL TABS ── */
+  .tab-pills {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .tab-pill:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .tab-pill.active { background: rgba(88,166,255,0.15); border-color: var(--accent-blue); color: var(--accent-blue); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-outer {
+    background: var(--bg-input);
+    border-radius: 4px;
+    height: 8px;
+    margin: 8px 0 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--accent-blue), var(--accent-green));
+    transition: width 0.6s ease;
+  }
+
+  /* ── SCROLL TO TOP ── */
+  #scroll-top {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+    opacity: 0; pointer-events: none;
+    z-index: 100;
+  }
+
+  #scroll-top.visible { opacity: 1; pointer-events: all; }
+  #scroll-top:hover { border-color: var(--accent-blue); color: var(--accent-blue); transform: translateY(-2px); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    .sidebar {
+      width: 100%; min-width: 0; height: auto;
+      position: static; border-right: none;
+      border-bottom: 1px solid var(--border);
+      max-height: 240px;
+    }
+    .main { padding: 24px 20px 60px; }
+    .values-grid { grid-template-columns: repeat(3,1fr); }
+    .sprint-flow { padding-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" stroke="#3FB950" stroke-width="1.5"/>
+      <path d="M8 12l2.5 2.5L16 9" stroke="#3FB950" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="sidebar-logo-text">scrum-guide</div>
+      <div class="sidebar-logo-sub">docs / v2020 · GitHub</div>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="sidebar-section-title">Fundamentos</div>
+    <a href="#intro" class="nav-item active"><span class="nav-dot"></span>¿Qué es Scrum?</a>
+    <a href="#teoria" class="nav-item"><span class="nav-dot"></span>Teoría empirista</a>
+    <a href="#valores" class="nav-item"><span class="nav-dot"></span>Valores Scrum</a>
+    <a href="#pilares" class="nav-item"><span class="nav-dot"></span>Pilares: TIA</a>
+
+    <div class="sidebar-section-title">El Scrum Team</div>
+    <a href="#product-owner" class="nav-item"><span class="nav-dot"></span>Product Owner</a>
+    <a href="#scrum-master" class="nav-item"><span class="nav-dot"></span>Scrum Master</a>
+    <a href="#developers" class="nav-item"><span class="nav-dot"></span>Developers</a>
+
+    <div class="sidebar-section-title">Eventos</div>
+    <a href="#sprint" class="nav-item"><span class="nav-dot"></span>El Sprint</a>
+    <a href="#sprint-planning" class="nav-item"><span class="nav-dot"></span>Sprint Planning</a>
+    <a href="#daily" class="nav-item"><span class="nav-dot"></span>Daily Scrum</a>
+    <a href="#sprint-review" class="nav-item"><span class="nav-dot"></span>Sprint Review</a>
+    <a href="#retrospectiva" class="nav-item"><span class="nav-dot"></span>Retrospectiva</a>
+
+    <div class="sidebar-section-title">Artefactos</div>
+    <a href="#product-backlog" class="nav-item"><span class="nav-dot"></span>Product Backlog</a>
+    <a href="#sprint-backlog" class="nav-item"><span class="nav-dot"></span>Sprint Backlog</a>
+    <a href="#incremento" class="nav-item"><span class="nav-dot"></span>Incremento & DoD</a>
+
+    <div class="sidebar-section-title">GitHub Scrum</div>
+    <a href="#github-setup" class="nav-item"><span class="nav-dot"></span>Setup inicial</a>
+    <a href="#github-issues" class="nav-item"><span class="nav-dot"></span>Issues como PBIs</a>
+    <a href="#github-labels" class="nav-item"><span class="nav-dot"></span>Labels & Milestones</a>
+    <a href="#github-projects" class="nav-item"><span class="nav-dot"></span>GitHub Projects</a>
+    <a href="#github-branches" class="nav-item"><span class="nav-dot"></span>Branches & PRs</a>
+
+    <div class="sidebar-section-title">Avanzado</div>
+    <a href="#estimacion" class="nav-item"><span class="nav-dot"></span>Estimación</a>
+    <a href="#metricas" class="nav-item"><span class="nav-dot"></span>Métricas & Burndown</a>
+    <a href="#user-stories" class="nav-item"><span class="nav-dot"></span>User Stories</a>
+    <a href="#antipatrones" class="nav-item"><span class="nav-dot"></span>Anti-patrones</a>
+    <a href="#escalado" class="nav-item"><span class="nav-dot"></span>Scrum escalado</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+  <!-- HERO -->
+  <div class="commit-header">
+    <div class="commit-bar">
+      <span>📁 scrum-guide / README.md</span>
+      <span class="commit-hash">a3f91d2</span>
+      <span><span class="commit-author">@scrum-team</span> · Initial commit: Guía completa Scrum + GitHub</span>
+      <span class="commit-time">hace 0 segundos</span>
+    </div>
+    <div class="commit-body">
+      <h1>🔄 Guía Scrum para GitHub</h1>
+      <p class="lead">Una referencia exhaustiva del framework Scrum 2020 con implementación práctica en GitHub: Issues, Projects, Labels, Milestones, Branches y Pull Requests integrados en cada ceremonia y artefacto del ciclo.</p>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="tag tag-green">✓ Scrum Guide 2020</span>
+        <span class="tag tag-blue">GitHub Projects v2</span>
+        <span class="tag tag-orange">Equipos 3–9</span>
+        <span class="tag tag-purple">Español</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── SECCIÓN 1: ¿QUÉ ES SCRUM? ─────────────────── -->
+  <section class="section" id="intro">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 001 · feat: definición y contexto</span>
+    </div>
+    <h2>¿Qué es Scrum? <span class="h2-badge">Fundamento</span></h2>
+
+    <p>Scrum es un <strong>framework ligero</strong> que ayuda a personas, equipos y organizaciones a generar valor a través de soluciones adaptativas para problemas complejos. No es una metodología con pasos definidos ni un proceso prescriptivo: es un conjunto mínimo de reglas dentro de las cuales el equipo organiza su propio trabajo.</p>
+
+    <p>Definido por Ken Schwaber y Jeff Sutherland en la <strong>Scrum Guide 2020</strong>, Scrum está diseñado específicamente para escenarios donde el trabajo es complejo, el conocimiento es incompleto y el entorno cambia continuamente. A diferencia de metodologías predictivas como el modelo en cascada (<em>waterfall</em>), Scrum abraza la incertidumbre y la usa como motor de aprendizaje.</p>
+
+    <div class="callout callout-blue">
+      <span class="callout-icon">📌</span>
+      <div class="callout-content">
+        <strong>Definición oficial (Scrum Guide 2020):</strong> "Scrum is a lightweight framework that helps people, teams and organizations generate value through adaptive solutions for complex problems." — Ken Schwaber & Jeff Sutherland.
+      </div>
+    </div>
+
+    <h3>🧩 El modelo Cynefin y la complejidad</h3>
+    <p>Scrum opera en el dominio <strong>complejo</strong> del marco Cynefin (Dave Snowden): problemas donde la causa y el efecto solo pueden entenderse en retrospectiva, las soluciones emergentes son más efectivas que las planificadas, y el aprendizaje iterativo es imprescindible. En cambio, el dominio simple o complicado puede gestionarse con procesos más predecibles.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">🔁</span>
+        <h3>Iterativo</h3>
+        <p>El trabajo se divide en ciclos cortos (Sprints de 1–4 semanas) que producen valor tangible al final de cada iteración, permitiendo ajustes continuos.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">📈</span>
+        <h3>Incremental</h3>
+        <p>Cada Sprint entrega un Incremento funcional sobre los anteriores. El producto crece capa a capa, con cada incremento potencialmente liberable.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🧪</span>
+        <h3>Empírico</h3>
+        <p>Basado en transparencia, inspección y adaptación. El equipo toma decisiones basadas en observaciones reales, no en supuestos iniciales.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">👥</span>
+        <h3>Autoorganizado</h3>
+        <p>Los Developers deciden internamente cómo distribuir el trabajo dentro del Sprint. No hay microgestión externa, sino autonomía con responsabilidad.</p>
+      </div>
+    </div>
+
+    <h3>🕰️ Breve historia</h3>
+    <p><strong>1986</strong> — Takeuchi y Nonaka publican "The New New Product Development Game" en Harvard Business Review, describiendo equipos pequeños y multidisciplinares que trabajan en ciclos cortos: el germen conceptual de Scrum.</p>
+    <p><strong>1993</strong> — Jeff Sutherland y su equipo desarrollan el primer proceso Scrum en Easel Corporation, combinando las ideas de Takeuchi-Nonaka con patrones de software orientado a objetos.</p>
+    <p><strong>1995</strong> — Ken Schwaber presenta el proceso Scrum formalmente en OOPSLA. Sutherland y Schwaber colaboran para formalizar las reglas.</p>
+    <p><strong>2001</strong> — Se publica el <strong>Manifiesto Ágil</strong>. Scrum se convierte en el framework ágil más popular para el desarrollo de software.</p>
+    <p><strong>2010</strong> — Primera versión pública de la <strong>Scrum Guide</strong>. Actualizaciones en 2011, 2013, 2016, 2017 y la versión vigente de <strong>noviembre 2020</strong>.</p>
+    <p><strong>2020</strong> — La guía eliminó el término "Development Team" y unificó el equipo bajo "Scrum Team", reemplazando las "self-organizing teams" por "self-managing teams" con más énfasis en la autonomía real.</p>
+  </section>
+
+  <!-- ─────────────────── SECCIÓN 2: TEORÍA EMPIRISTA ─────────────────── -->
+  <section class="section" id="teoria">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 002 · docs: empirismo y gestión de la complejidad</span>
+    </div>
+    <h2>Teoría Empirista <span class="h2-badge">Core</span></h2>
+
+    <p>Scrum se fundamenta en el <strong>empirismo</strong>: el conocimiento proviene de la experiencia y las decisiones se toman basándose en lo que se observa. En contraste con el racionalismo (que confía en planes elaborados con antelación), el empirismo asume que en entornos complejos el plan inicial siempre será incompleto o incorrecto.</p>
+
+    <p>Adicionalmente, Scrum combina el empirismo con el pensamiento <strong>Lean</strong>: reducir el desperdicio, centrarse en lo esencial, y maximizar el valor entregado con el mínimo esfuerzo necesario.</p>
+
+    <h3>🔺 Los tres pilares (TIA)</h3>
+
+    <div class="card-grid">
+      <div class="card" style="border-top: 2px solid var(--accent-blue);">
+        <span class="card-icon">👁️</span>
+        <h3 style="color:var(--accent-blue);">Transparencia</h3>
+        <p>El proceso, el trabajo emergente y los problemas deben ser visibles para quienes realizan el trabajo y para quienes lo reciben. La transparencia permite la inspección; sin ella, las decisiones se toman con información incompleta o distorsionada. Requiere un lenguaje común y artefactos accesibles a todos.</p>
+      </div>
+      <div class="card" style="border-top: 2px solid var(--accent-orange);">
+        <span class="card-icon">🔍</span>
+        <h3 style="color:var(--accent-orange);">Inspección</h3>
+        <p>Los artefactos Scrum y el progreso hacia los objetivos acordados deben inspeccionarse frecuentemente para detectar desviaciones indeseables. La inspección crea el momento para decidir si es necesario adaptarse. No debe realizarse tan frecuentemente que interfiera con el trabajo mismo.</p>
+      </div>
+      <div class="card" style="border-top: 2px solid var(--accent-green);">
+        <span class="card-icon">🔧</span>
+        <h3 style="color:var(--accent-green);">Adaptación</h3>
+        <p>Si algún aspecto del proceso se desvía de los límites aceptables o el producto resultante es inaceptable, el proceso o los materiales que se están elaborando deben ajustarse lo antes posible. La adaptación es más difícil cuando las personas involucradas no están empoderadas para hacerla.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-orange">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-content">
+        <strong>Interdependencia crítica:</strong> Los tres pilares son codependientes. La inspección sin transparencia genera conclusiones erróneas. La adaptación sin inspección previa es reactiva y aleatoria. Transparencia sin adaptación es observación inútil.
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── SECCIÓN 3: VALORES ─────────────────── -->
+  <section class="section" id="valores">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 003 · feat: los cinco valores Scrum</span>
+    </div>
+    <h2>Valores Scrum <span class="h2-badge">Cultura</span></h2>
+
+    <p>El éxito de Scrum depende de que las personas incorporen cinco valores fundamentales. Sin estos valores, las prácticas Scrum se convierten en rituales vacíos que no generan los beneficios esperados. Son el "por qué" detrás de cada regla.</p>
+
+    <div class="values-grid">
+      <div class="value-pill" style="border-top: 2px solid var(--accent-red);">
+        <span class="value-pill-icon">💪</span>
+        <div class="value-pill-name">CORAJE</div>
+        <div class="value-pill-desc">Hacer lo correcto y trabajar en problemas difíciles</div>
+      </div>
+      <div class="value-pill" style="border-top: 2px solid var(--accent-blue);">
+        <span class="value-pill-icon">🎯</span>
+        <div class="value-pill-name">FOCO</div>
+        <div class="value-pill-desc">Concentrarse en el Sprint Goal y en el trabajo del Sprint</div>
+      </div>
+      <div class="value-pill" style="border-top: 2px solid var(--accent-green);">
+        <span class="value-pill-icon">🤝</span>
+        <div class="value-pill-name">COMPROMISO</div>
+        <div class="value-pill-desc">Comprometerse personalmente a lograr los objetivos del equipo</div>
+      </div>
+      <div class="value-pill" style="border-top: 2px solid var(--accent-orange);">
+        <span class="value-pill-icon">🌱</span>
+        <div class="value-pill-name">RESPETO</div>
+        <div class="value-pill-desc">Respetar a los miembros del equipo como personas capaces e independientes</div>
+      </div>
+      <div class="value-pill" style="border-top: 2px solid var(--accent-purple);">
+        <span class="value-pill-icon">🔓</span>
+        <div class="value-pill-name">APERTURA</div>
+        <div class="value-pill-desc">Apertura sobre el trabajo y los desafíos con el equipo y los stakeholders</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#f97316;"></span>
+          <span>valores-en-práctica.md</span>
+        </div>
+        <span style="color:var(--accent-green);font-size:11px;">✓ Committeado</span>
+      </div>
+      <pre><code><span class="c">## Cómo se manifiestan los valores en GitHub</span>
+
+<span class="k">Coraje:</span>
+  - Crear un Issue para reportar un bug propio sin que nadie lo pida
+  - Marcar una Pull Request como "Draft" y admitir que no está lista
+  - Escribir "Won't Fix" en un Issue y explicar por qué
+
+<span class="k">Foco:</span>
+  - Cerrar Issues que no pertenecen al Sprint Goal activo
+  - No mezclar features en una misma PR: una PR = un propósito
+  - Usar el Sprint Milestone para filtrar el tablero de trabajo
+
+<span class="k">Compromiso:</span>
+  - Asignar Issues a ti mismo cuando los tomas del Sprint Backlog
+  - Actualizar el estado del Issue diariamente (comment en Daily)
+  - No cerrar un Issue hasta que pase la Definition of Done completa
+
+<span class="k">Respeto:</span>
+  - Code reviews constructivos: señalar el problema, proponer solución
+  - No forzar un merge sin al menos una aprobación del equipo
+  - Dar crédito en la descripción de PR a quienes ayudaron
+
+<span class="k">Apertura:</span>
+  - Sprint Planning público: Issues visibles para toda la org
+  - Retrospectiva documentada en un Issue cerrado del repo
+  - Burndown chart compartido en el README del proyecto</code></pre>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─────────────────── SECCIÓN 4: PRODUCT OWNER ─────────────────── -->
+  <section class="section" id="product-owner">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 004 · feat: roles del Scrum Team</span>
+    </div>
+    <h2>Product Owner <span class="h2-badge">Rol</span></h2>
+
+    <div class="role-card">
+      <div class="role-header">
+        <div class="role-avatar" style="background:rgba(247,129,102,0.15);border:1px solid rgba(247,129,102,0.3);">🎯</div>
+        <div>
+          <div class="role-name">Product Owner</div>
+          <div class="role-subtitle">Maximiza el valor del producto resultante del trabajo del Scrum Team. Es <em>una persona</em>, no un comité.</div>
+        </div>
+      </div>
+
+      <p>El Product Owner es el <strong>responsable único</strong> de la gestión efectiva del Product Backlog. Aunque puede delegar actividades a otros, la responsabilidad final recae en él. Para que el PO sea efectivo, toda la organización debe respetar sus decisiones: los Developers no pueden ignorar sus prioridades ni recibir instrucciones de otros que contradigan las suyas.</p>
+
+      <ul class="responsibility-list">
+        <li>Desarrollar y comunicar explícitamente el Product Goal</li>
+        <li>Crear y comunicar claramente los PBIs (Product Backlog Items)</li>
+        <li>Ordenar los PBIs por valor de negocio y dependencias técnicas</li>
+        <li>Asegurar que el Product Backlog sea transparente, visible y comprensible</li>
+        <li>Maximizar el valor del producto en cada Sprint</li>
+        <li>Representar los intereses de los stakeholders ante el equipo</li>
+        <li>Gestionar las expectativas de los stakeholders durante el Sprint Review</li>
+        <li>Decidir cuándo liberar el Incremento al mercado</li>
+        <li>Refinar el Product Backlog junto al equipo (PBR: Product Backlog Refinement)</li>
+        <li>Aceptar o rechazar el trabajo completado al final del Sprint</li>
+      </ul>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#58a6ff;"></span>
+          <span>product-owner-github.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c"># Tareas del PO en GitHub</span>
+
+<span class="k">1. Gestión del Product Backlog</span>
+   <span class="s">gh issue create</span> --title "Feature: Login con OAuth" \
+     --body "Como usuario quiero..." \
+     --label "type:feature,priority:high" \
+     --milestone "Q1-Backlog"
+
+<span class="k">2. Priorización visual</span>
+   → Usar GitHub Projects (Kanban view)
+   → Columna "Product Backlog" ordenada por drag-and-drop = prioridad
+   → Campo customizado "Business Value" (1-10)
+
+<span class="k">3. Refinamiento</span>
+   → Comentar en Issues con criterios de aceptación actualizados
+   → Usar @mention para notificar al equipo cambios de prioridad
+   → Cerrar Issues obsoletos con label <span class="n">wontfix</span>
+
+<span class="k">4. Sprint Review</span>
+   → Revisar PRs mergeadas en el Sprint Milestone
+   → Comentar "Aceptado ✅" o "Requiere cambio ↩️" en Issues
+   → Actualizar el Roadmap en la pestaña Projects</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── SCRUM MASTER ─────────────────── -->
+  <section class="section" id="scrum-master">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 005 · feat: Scrum Master — el servant leader</span>
+    </div>
+    <h2>Scrum Master <span class="h2-badge">Rol</span></h2>
+
+    <div class="role-card">
+      <div class="role-header">
+        <div class="role-avatar" style="background:rgba(188,140,255,0.15);border:1px solid rgba(188,140,255,0.3);">🛡️</div>
+        <div>
+          <div class="role-name">Scrum Master</div>
+          <div class="role-subtitle">Servant-leader responsable de establecer Scrum según la Scrum Guide. Sirve al Scrum Team y a la organización.</div>
+        </div>
+      </div>
+
+      <p>El Scrum Master no es el jefe del equipo ni el gestor de proyecto. Es un <strong>liderazgo de servicio</strong>: su trabajo es remover impedimentos, facilitar eventos, enseñar Scrum y proteger al equipo de interferencias externas. En la Scrum Guide 2020 se enfatizó que el SM sirve simultáneamente a tres audiencias.</p>
+
+      <h4>🤝 Servicio al Scrum Team</h4>
+      <ul class="responsibility-list">
+        <li>Entrenar a los miembros en autogestión y multifuncionalidad</li>
+        <li>Facilitar los eventos Scrum cuando se solicite o necesite</li>
+        <li>Remover impedimentos al progreso del equipo</li>
+        <li>Ayudar al equipo a centrarse en crear Incrementos valiosos</li>
+      </ul>
+
+      <h4>🎯 Servicio al Product Owner</h4>
+      <ul class="responsibility-list" style="margin-top:8px;">
+        <li>Ayudar a encontrar técnicas efectivas para definir el Product Goal</li>
+        <li>Facilitar la colaboración con stakeholders cuando sea solicitado</li>
+        <li>Ayudar a establecer un Product Backlog ordenado y comprensible</li>
+        <li>Facilitar el Product Backlog Refinement</li>
+      </ul>
+
+      <h4>🏢 Servicio a la organización</h4>
+      <ul class="responsibility-list" style="margin-top:8px;">
+        <li>Liderar, entrenar y mentorizar en la adopción de Scrum</li>
+        <li>Planificar y asesorar implementaciones Scrum en la organización</li>
+        <li>Ayudar a los empleados y stakeholders a entender Scrum</li>
+        <li>Remover barreras entre stakeholders y Scrum Teams</li>
+      </ul>
+    </div>
+
+    <div class="callout callout-red">
+      <span class="callout-icon">🚫</span>
+      <div class="callout-content">
+        <strong>El Scrum Master NO es:</strong> el PM que asigna tareas, el secretario que toma actas, el técnico lead que hace code reviews, ni el "jefe de los Developers". Si el SM asigna trabajo, está haciendo micromanagement, lo que destruye la autogestión del equipo.
+      </div>
+    </div>
+
+    <h3>🔧 El SM en GitHub</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#bc8cff;"></span>
+          <span>scrum-master-tasks.yml</span>
+        </div>
+      </div>
+      <pre><code><span class="c"># Responsabilidades del SM reflejadas en GitHub</span>
+
+<span class="k">impediment_tracking:</span>
+  - <span class="s">crear Issue</span> con label <span class="n">impediment</span> al detectar bloqueo
+  - <span class="s">asignarse</span> el Issue de impedimento para que quede visible
+  - <span class="s">comentar</span> progreso diario en el Issue
+  - <span class="s">cerrar</span> con resolución documentada
+
+<span class="k">facilitacion_eventos:</span>
+  daily_scrum:
+    - <span class="v">No moderar</span> la conversación — facilitar solo si se desvía
+    - <span class="v">Registrar</span> impedimentos como Issues nuevos
+  retrospectiva:
+    - <span class="v">Crear</span> Issue tipo "retro-action" por cada mejora acordada
+    - <span class="v">Label</span>: <span class="n">process-improvement</span>, asignado al responsable
+    - <span class="v">Milestone</span>: próximo Sprint
+
+<span class="k">salud_del_equipo:</span>
+  - Revisar velocity del equipo en GitHub Insights
+  - Identificar Issues asignados a una sola persona (riesgo bus factor)
+  - Verificar que no haya PRs sin revisar > 2 días (cuello de botella)</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── DEVELOPERS ─────────────────── -->
+  <section class="section" id="developers">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 006 · feat: Developers — el corazón del equipo</span>
+    </div>
+    <h2>Developers <span class="h2-badge">Rol</span></h2>
+
+    <div class="role-card">
+      <div class="role-header">
+        <div class="role-avatar" style="background:rgba(63,185,80,0.15);border:1px solid rgba(63,185,80,0.3);">💻</div>
+        <div>
+          <div class="role-name">Developers</div>
+          <div class="role-subtitle">Las personas comprometidas con crear cualquier aspecto del Incremento utilizable en cada Sprint. Tamaño: 3–9 personas.</div>
+        </div>
+      </div>
+
+      <p>En la Scrum Guide 2020, "Developers" reemplazó el término "Development Team" para enfatizar que el rol incluye a <em>cualquier persona que trabaja activamente en crear el producto</em>: ingenieros de software, diseñadores UX, data scientists, analistas de QA, etc. No implica exclusivamente desarrollo de software.</p>
+
+      <p>Los Developers son <strong>autoorganizados</strong> respecto a <em>cómo</em> hacen el trabajo, y son <strong>multifuncionales</strong>: colectivamente poseen todas las habilidades necesarias para crear el Incremento sin depender de personas externas al Scrum Team.</p>
+
+      <ul class="responsibility-list">
+        <li>Crear el Sprint Backlog con el plan del Sprint</li>
+        <li>Adherirse a la Definition of Done en cada Item</li>
+        <li>Adaptar el plan diariamente hacia el Sprint Goal</li>
+        <li>Responsabilizarse mutuamente como profesionales</li>
+        <li>Estimar el esfuerzo de los PBIs durante el refinamiento</li>
+        <li>Participar activamente en todos los eventos Scrum</li>
+        <li>Asistirse mutuamente ante impedimentos técnicos</li>
+        <li>Mantener la calidad técnica del Incremento</li>
+        <li>Proponer actualizaciones a la Definition of Done</li>
+        <li>Colaborar con el PO en la clarificación de requisitos</li>
+      </ul>
+    </div>
+
+    <h3>📊 Tamaño del equipo</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Tamaño</th>
+          <th>Personas</th>
+          <th>Ventajas</th>
+          <th>Riesgos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Mínimo</strong></td>
+          <td>3</td>
+          <td>Comunicación fluida, baja coordinación</td>
+          <td>Bus factor alto, poca multifuncionalidad</td>
+        </tr>
+        <tr>
+          <td><strong>Óptimo</strong></td>
+          <td>5–6</td>
+          <td>Balance entre diversidad y agilidad</td>
+          <td>Requiere buenas prácticas de colaboración</td>
+        </tr>
+        <tr>
+          <td><strong>Máximo</strong></td>
+          <td>9</td>
+          <td>Alta capacidad, diversidad de skills</td>
+          <td>Coordinación compleja, más fricción</td>
+        </tr>
+        <tr>
+          <td><strong>Escalado</strong></td>
+          <td>10+</td>
+          <td>Proyectos grandes</td>
+          <td>Requiere SAFe/LeSS/Nexus — ya no es Scrum puro</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─────────────────── EL SPRINT ─────────────────── -->
+  <section class="section" id="sprint">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 007 · feat: Sprint — el corazón de Scrum</span>
+    </div>
+    <h2>El Sprint <span class="h2-badge">Evento contenedor</span></h2>
+
+    <p>El Sprint es el <strong>contenedor de todos los demás eventos</strong>. Es un período de tiempo fijo (<em>timebox</em>) de máximo un mes durante el cual se crea un Incremento utilizable y potencialmente liberable. El Sprint tiene duración constante a lo largo del desarrollo: no se acorta ni se alarga entre ciclos.</p>
+
+    <p>La consistencia en la duración del Sprint establece un <strong>ritmo predecible</strong> (cadencia) que reduce la fricción de planificación y permite al equipo mejorar sistemáticamente. Sprints más cortos generan ciclos de aprendizaje más rápidos.</p>
+
+    <div class="sprint-flow">
+      <div class="sprint-step">
+        <div class="sprint-step-box" style="border-color:var(--accent-orange);">📋<br>Product<br>Backlog</div>
+        <div class="sprint-step-sub">Priorizado</div>
+      </div>
+      <div class="sprint-arrow">→</div>
+      <div class="sprint-step">
+        <div class="sprint-step-box highlight">🗓️<br>Sprint<br>Planning</div>
+        <div class="sprint-step-sub">Día 1</div>
+      </div>
+      <div class="sprint-arrow">→</div>
+      <div class="sprint-step">
+        <div class="sprint-step-box highlight">⚡<br>Sprint<br>Backlog</div>
+        <div class="sprint-step-sub">1–4 semanas</div>
+      </div>
+      <div class="sprint-arrow">→</div>
+      <div class="sprint-step">
+        <div class="sprint-step-box" style="border-color:var(--accent-green);">📊<br>Daily<br>Scrum</div>
+        <div class="sprint-step-sub">Cada día</div>
+      </div>
+      <div class="sprint-arrow">→</div>
+      <div class="sprint-step">
+        <div class="sprint-step-box highlight">🎯<br>Sprint<br>Review</div>
+        <div class="sprint-step-sub">Último día</div>
+      </div>
+      <div class="sprint-arrow">→</div>
+      <div class="sprint-step">
+        <div class="sprint-step-box highlight">🔄<br>Retro-<br>spectiva</div>
+        <div class="sprint-step-sub">Último día</div>
+      </div>
+      <div class="sprint-arrow">→</div>
+      <div class="sprint-step">
+        <div class="sprint-step-box" style="border-color:var(--accent-green);">✅<br>Incre-<br>mento</div>
+        <div class="sprint-step-sub">Entregado</div>
+      </div>
+    </div>
+
+    <h3>⏱️ Timeboxes por duración de Sprint</h3>
+    <table>
+      <thead>
+        <tr><th>Duración Sprint</th><th>Planning</th><th>Daily</th><th>Review</th><th>Retro</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1 semana</strong></td><td>2h</td><td>15 min</td><td>1h</td><td>45 min</td></tr>
+        <tr><td><strong>2 semanas</strong></td><td>4h</td><td>15 min</td><td>2h</td><td>1.5h</td></tr>
+        <tr><td><strong>3 semanas</strong></td><td>6h</td><td>15 min</td><td>3h</td><td>2.25h</td></tr>
+        <tr><td><strong>4 semanas</strong></td><td>8h</td><td>15 min</td><td>4h</td><td>3h</td></tr>
+      </tbody>
+    </table>
+
+    <h3>🚫 Reglas del Sprint</h3>
+    <ul class="checklist">
+      <li><span class="check-icon">✅</span>Nunca se cancela un Sprint excepto si el Sprint Goal se vuelve obsoleto (solo el PO puede cancelar)</li>
+      <li><span class="check-icon">✅</span>No se hacen cambios que pongan en riesgo el Sprint Goal durante el Sprint</li>
+      <li><span class="check-icon">✅</span>La calidad no disminuye bajo ninguna circunstancia (la DoD es invariable)</li>
+      <li><span class="check-icon">✅</span>El Sprint Backlog puede refinarse con el PO a medida que se aprende más</li>
+      <li><span class="check-icon">✅</span>El alcance puede renegociarse con el PO si el equipo aprende que hay más/menos trabajo del estimado</li>
+    </ul>
+
+    <h3>📁 Sprint en GitHub: estructura de Milestone</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#3fb950;"></span>
+          <span>github-milestone-setup.sh</span>
+        </div>
+      </div>
+      <pre><code><span class="c"># Crear Milestone para el Sprint en GitHub CLI</span>
+<span class="s">gh</span> api repos/{owner}/{repo}/milestones \
+  --method POST \
+  --field title=<span class="v">"Sprint 07 — Q2W1"</span> \
+  --field description=<span class="v">"Sprint Goal: Login con OAuth funcional y desplegado en staging"</span> \
+  --field due_on=<span class="v">"2025-04-11T23:59:59Z"</span>
+
+<span class="c"># El milestone actúa como contenedor del Sprint:
+# - Todos los Issues del Sprint se asocian a este Milestone
+# - La barra de progreso del Milestone = Burndown aproximado
+# - El cierre del Milestone = fin del Sprint</span>
+
+<span class="c"># Asignar Issue al Sprint (Milestone)</span>
+<span class="s">gh</span> issue edit 42 --milestone <span class="v">"Sprint 07 — Q2W1"</span>
+
+<span class="c"># Ver todos los Issues del Sprint actual</span>
+<span class="s">gh</span> issue list --milestone <span class="v">"Sprint 07 — Q2W1"</span> --state all</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── SPRINT PLANNING ─────────────────── -->
+  <section class="section" id="sprint-planning">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 008 · feat: Sprint Planning — planificación del Sprint</span>
+    </div>
+    <h2>Sprint Planning <span class="h2-badge">Evento</span></h2>
+
+    <div class="event-timeline">
+      <div class="event-item">
+        <div class="event-dot" style="background:var(--accent-blue);"></div>
+        <div class="event-card">
+          <div class="event-card-header">
+            <div class="event-title">🗓️ Sprint Planning</div>
+            <div class="event-meta">
+              <span class="tag tag-blue">Timebox: 8h / mes</span>
+              <span class="tag tag-green">Todo el Scrum Team</span>
+            </div>
+          </div>
+          <div class="event-card-body">
+            <p>El Sprint Planning lanza el Sprint respondiendo tres preguntas clave que el Scrum Team debe acordar colectivamente.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>🎯 Pregunta 1: ¿Por qué este Sprint es valioso?</h3>
+    <p>El PO propone cómo el producto puede incrementar su valor en el Sprint. El Scrum Team colabora para definir el <strong>Sprint Goal</strong>: un objetivo único y coherente que da sentido al Sprint. El Sprint Goal debe ser lo suficientemente específico para guiar las decisiones del equipo, pero lo suficientemente flexible para permitir ajustes en el trabajo específico.</p>
+
+    <div class="callout callout-blue">
+      <span class="callout-icon">💡</span>
+      <div class="callout-content">
+        <strong>Buen Sprint Goal:</strong> "Habilitar la autenticación de usuarios para que podamos integrar el módulo de pagos en el siguiente Sprint." — Específico, valioso, con dirección clara.<br><br>
+        <strong>Mal Sprint Goal:</strong> "Completar todas las tareas del backlog de este Sprint." — No es un objetivo, es una lista. No orienta decisiones.
+      </div>
+    </div>
+
+    <h3>📋 Pregunta 2: ¿Qué se puede hacer en este Sprint?</h3>
+    <p>Los Developers seleccionan Items del Product Backlog para incluir en el Sprint Backlog. Solo los Developers pueden evaluar cuánto trabajo pueden completar, basándose en su velocidad histórica y capacidad real del período. El PO puede aclarar requisitos pero no puede imponer cantidades de trabajo.</p>
+
+    <h3>⚙️ Pregunta 3: ¿Cómo se hará el trabajo elegido?</h3>
+    <p>Para cada PBI seleccionado, los Developers descomponen el trabajo en tareas técnicas concretas. Este desglose no necesita ser exhaustivo desde el primer día: los Developers planifican lo suficiente para los primeros días y refinan continuamente. Un Item generalmente se descompone en tareas de un día o menos.</p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#58a6ff;"></span>
+          <span>sprint-planning-github-workflow.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">## Flujo Sprint Planning → GitHub</span>
+
+<span class="k">ANTES de la reunión (PO):</span>
+  1. Product Backlog refinado y priorizado en GitHub Projects
+  2. Top N Issues con criterios de aceptación completos
+  3. Labels actualizados: priority:critical, priority:high, etc.
+  4. Velocity histórica consultada en GitHub Insights
+
+<span class="k">DURANTE la reunión:</span>
+  1. PO presenta Sprint Goal candidato
+  2. Equipo revisa Issues de la cima del backlog
+  3. Developers estiman (Planning Poker o T-shirt sizing)
+  4. Developers seleccionan Items que pueden completar
+  5. Cada Item seleccionado:
+     <span class="s">gh issue edit {ID} --milestone "Sprint N" --assignee @me</span>
+  6. Crear Sprint Backlog board en GitHub Projects
+  7. Descomponer Items en sub-tasks (GitHub checklists en Issues):
+     <code>- [ ] Diseñar endpoint /auth/login</code>
+     <code>- [ ] Implementar JWT validation</code>
+     <code>- [ ] Tests unitarios (cobertura > 80%)</code>
+
+<span class="k">AL FINALIZAR:</span>
+  - Sprint Goal documentado en la descripción del Milestone
+  - Todos los Issues del Sprint en estado "Todo" del tablero
+  - Capacity del equipo anotada en el Issue de Sprint Planning
+  - Sprint Planning Issue cerrado como acta: label <span class="n">ceremony:planning</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── DAILY SCRUM ─────────────────── -->
+  <section class="section" id="daily">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 009 · feat: Daily Scrum — sincronización diaria</span>
+    </div>
+    <h2>Daily Scrum <span class="h2-badge">Evento</span></h2>
+
+    <div class="event-card">
+      <div class="event-card-header">
+        <div class="event-title">⚡ Daily Scrum</div>
+        <div class="event-meta">
+          <span class="tag tag-orange">15 minutos</span>
+          <span class="tag tag-green">Solo Developers</span>
+          <span class="tag tag-blue">Mismo lugar y hora</span>
+        </div>
+      </div>
+      <div class="event-card-body">
+        <p>Evento diario de 15 minutos para que los Developers inspeccionen el progreso hacia el Sprint Goal y adapten el Sprint Backlog según sea necesario. El SM participa solo para facilitar si hay algún problema de proceso; el PO no necesita estar presente.</p>
+      </div>
+    </div>
+
+    <h3>🔄 Formato moderno (Scrum Guide 2020)</h3>
+    <p>La Scrum Guide 2020 <strong>eliminó las tres preguntas clásicas</strong> (¿Qué hice ayer? / ¿Qué haré hoy? / ¿Hay impedimentos?) como formato obligatorio. Ahora, los Developers eligen la estructura que les resulte más efectiva para alcanzar el Sprint Goal. Las tres preguntas siguen siendo un buen punto de partida, pero no la única opción.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">🗣️</span>
+        <h3>Formato clásico</h3>
+        <p>¿Qué hice desde el último Daily? ¿Qué planeo hacer hasta el próximo? ¿Qué me impide avanzar? — Simple, estructurado, bueno para equipos nuevos en Scrum.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🗺️</span>
+        <h3>Walk the board</h3>
+        <p>El equipo recorre el tablero de derecha a izquierda (de "Done" hacia "To Do"), revisando cada Issue en progreso. Enfocado en flujo, no en personas.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🎯</span>
+        <h3>Foco en Sprint Goal</h3>
+        <p>¿Estamos en camino de cumplir el Sprint Goal? ¿Qué ha cambiado? ¿Qué ajuste necesitamos hacer hoy? — Más estratégico, para equipos maduros.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-red">
+      <span class="callout-icon">🚫</span>
+      <div class="callout-content">
+        <strong>Anti-patrón frecuente:</strong> Convertir el Daily en una reunión de status para managers. Si el PO o manager empieza a preguntar en el Daily "¿Para cuándo estará X?", el evento ha dejado de ser para el equipo y se convierte en control. El SM debe proteger este espacio.
+      </div>
+    </div>
+
+    <h3>📝 Daily Scrum y GitHub</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#e3b341;"></span>
+          <span>daily-async-template.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">## Daily Scrum Asíncrono (para equipos distribuidos)</span>
+<span class="c">## Publicar como comentario en el Issue del Sprint o en Discussions</span>
+
+---
+<span class="h">### Daily — @usuario — 2025-04-08</span>
+
+<span class="k">✅ Desde ayer:</span>
+- Implementé el endpoint <span class="s">/auth/login</span> (PR #47 en revisión)
+- Corregí el bug #43 (cerrado ✅)
+
+<span class="k">🔜 Para hoy:</span>
+- Completar JWT validation en PR #47
+- Empezar tests unitarios del módulo auth
+
+<span class="k">🚧 Impedimentos:</span>
+- PR #47 lleva 1 día sin revisión — cc @reviewer
+- Necesito acceso al entorno de staging — cc @devops
+
+<span class="c">## Tip: usar GitHub Discussions para Daily async
+## La ventaja: hilo permanente, buscable, transparente</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── SPRINT REVIEW ─────────────────── -->
+  <section class="section" id="sprint-review">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 010 · feat: Sprint Review — inspección del Incremento</span>
+    </div>
+    <h2>Sprint Review <span class="h2-badge">Evento</span></h2>
+
+    <div class="event-card">
+      <div class="event-card-header">
+        <div class="event-title">📊 Sprint Review</div>
+        <div class="event-meta">
+          <span class="tag tag-orange">4h / Sprint mes</span>
+          <span class="tag tag-purple">Scrum Team + Stakeholders</span>
+        </div>
+      </div>
+      <div class="event-card-body">
+        <p>El Scrum Team y los stakeholders inspeccionan los resultados del Sprint y determinan las adaptaciones futuras. El equipo presenta el trabajo completado y los stakeholders dan retroalimentación directa sobre el producto real.</p>
+      </div>
+    </div>
+
+    <h3>📋 Agenda tipo Sprint Review</h3>
+    <table>
+      <thead><tr><th>Bloque</th><th>Responsable</th><th>Contenido</th><th>Duración</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Apertura</strong></td><td>SM / PO</td><td>Sprint Goal, qué se completó vs. qué no</td><td>10 min</td></tr>
+        <tr><td><strong>Demo</strong></td><td>Developers</td><td>Demo del Incremento: software funcionando, no slides</td><td>60–80 min</td></tr>
+        <tr><td><strong>Feedback</strong></td><td>Stakeholders</td><td>Reacciones, preguntas, prioridades emergentes</td><td>30 min</td></tr>
+        <tr><td><strong>Actualización backlog</strong></td><td>PO + equipo</td><td>Qué Items nuevos/modificados entran al backlog</td><td>20 min</td></tr>
+        <tr><td><strong>Cierre</strong></td><td>PO</td><td>Próximas prioridades, próximo Sprint Goal candidato</td><td>10 min</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-green">
+      <span class="callout-icon">✅</span>
+      <div class="callout-content">
+        <strong>Sprint Review ≠ Demo ≠ Aceptación formal:</strong> La Review no es una presentación de ventas ni una sesión de sign-off formal. Es una conversación colaborativa. Los stakeholders no "aprueban" el trabajo: el PO ya aceptó los Items al cerrar los Issues según la DoD.
+      </div>
+    </div>
+
+    <h3>🔗 Sprint Review en GitHub</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#3fb950;"></span>
+          <span>sprint-review-checklist.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">## Checklist Sprint Review en GitHub</span>
+
+<span class="k">Pre-Review:</span>
+  <span class="ok">✓</span> Todos los Issues del Sprint Milestone: Done o devueltos al backlog
+  <span class="ok">✓</span> PRs mergeadas a <span class="n">main</span> o <span class="n">staging</span> (no en feature branches)
+  <span class="ok">✓</span> Release Notes generadas: <span class="s">gh release create sprint-07</span>
+  <span class="ok">✓</span> Demo environment desplegado y verificado
+
+<span class="k">Durante la Review:</span>
+  <span class="ok">✓</span> Compartir pantalla del producto funcionando (no mockups)
+  <span class="ok">✓</span> Comentar feedback de stakeholders en los Issues correspondientes
+  <span class="ok">✓</span> Crear nuevos Issues por cada feedback accionable recibido
+     Label: <span class="n">stakeholder-feedback</span>, sin Milestone (va al Product Backlog)
+
+<span class="k">Post-Review:</span>
+  <span class="ok">✓</span> Cerrar el Milestone del Sprint completado
+  <span class="ok">✓</span> Product Backlog actualizado con nuevos Issues priorizados
+  <span class="ok">✓</span> Milestone del siguiente Sprint creado
+  <span class="ok">✓</span> Velocity registrada: Issues completados / Story Points</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── RETROSPECTIVA ─────────────────── -->
+  <section class="section" id="retrospectiva">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 011 · feat: Retrospectiva — mejora continua del proceso</span>
+    </div>
+    <h2>Sprint Retrospectiva <span class="h2-badge">Evento</span></h2>
+
+    <p>La Retrospectiva es el evento donde el Scrum Team inspecciona cómo fue el último Sprint en términos de <strong>personas, interacciones, procesos, herramientas y Definition of Done</strong>. Su objetivo es identificar las mejoras más útiles e implementarlas en el próximo Sprint.</p>
+
+    <h3>🧰 Técnicas de Retrospectiva</h3>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">🌡️</span>
+        <h3>Start/Stop/Continue</h3>
+        <p>¿Qué debemos comenzar a hacer? ¿Qué debemos dejar de hacer? ¿Qué debemos continuar? — Simple, efectivo, bueno para equipos nuevos.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⛵</span>
+        <h3>Sailboat</h3>
+        <p>Viento (qué nos ayuda), ancla (qué nos frena), isla (nuestro objetivo), roca (riesgos). Muy visual, facilita conversación sistémica.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⭐</span>
+        <h3>4Ls</h3>
+        <p>Liked (gustó), Learned (aprendimos), Lacked (faltó), Longed for (deseamos). Equilibrio entre positivo y constructivo.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">😤</span>
+        <h3>Mad/Sad/Glad</h3>
+        <p>Explora el estado emocional del equipo respecto al Sprint. Útil cuando hay tensiones interpersonales o baja moral.</p>
+      </div>
+    </div>
+
+    <h3>📌 Retrospectiva en GitHub Issues</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#f78166;"></span>
+          <span>retrospectiva-issue-template.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">---</span>
+<span class="h">name: 🔄 Retrospectiva Sprint</span>
+<span class="h">about: Acta de la retrospectiva del Sprint</span>
+<span class="h">labels: ceremony:retrospective</span>
+<span class="c">---</span>
+
+<span class="k">## Retrospectiva — Sprint 07</span>
+<span class="k">Fecha:</span> 2025-04-11 | <span class="k">Facilitador:</span> @scrum-master | <span class="k">Participantes:</span> @dev1 @dev2 @dev3
+
+<span class="k">### ✅ Continue (qué funcionó bien)</span>
+- Las PRs con checklist de DoD reducen errores de integración
+- Pair programming en tareas complejas mejoró la velocidad
+
+<span class="k">### 🛑 Stop (qué dejar de hacer)</span>
+- Merges directos a main sin PR (ocurrió 2 veces este Sprint)
+- Daily Scrum que se extiende > 20 minutos
+
+<span class="k">### 🚀 Start (qué empezar a hacer)</span>
+- Branch protection rules obligatorias en main
+- Timebox explícito en el Daily con alarma a los 15 min
+
+<span class="k">### 📋 Acciones comprometidas</span>
+- [ ] Activar branch protection en main — @devops — Sprint 08 #52
+- [ ] Añadir alarma al Daily — @scrum-master — inmediato
+
+<span class="k">### 📊 Health Check</span>
+| Dimensión | Puntuación (1-5) | Tendencia |
+|-----------|-----------------|-----------|
+| Comunicación | 4 | ↑ |
+| Calidad técnica | 3 | → |
+| Sprint Goal clarity | 5 | ↑ |
+| Work-life balance | 3 | ↓ → ⚠️ |</code></pre>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─────────────────── PRODUCT BACKLOG ─────────────────── -->
+  <section class="section" id="product-backlog">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 012 · feat: artefactos Scrum</span>
+    </div>
+    <h2>Product Backlog <span class="h2-badge">Artefacto</span></h2>
+
+    <p>El Product Backlog es una lista emergente y ordenada de todo lo necesario para mejorar el producto. Es la <strong>única fuente de trabajo</strong> para el Scrum Team. El PO es responsable de su contenido, disponibilidad y ordenamiento. Su compromiso asociado es el <strong>Product Goal</strong>.</p>
+
+    <p>El Product Backlog nunca está completo: evoluciona constantemente en función del aprendizaje y los cambios del mercado. Los Items al inicio de la lista (mayor prioridad) son típicamente más pequeños, detallados y estimados; los de la cola son más grandes y menos definidos.</p>
+
+    <h3>📦 Tipos de Product Backlog Items (PBIs)</h3>
+    <table>
+      <thead><tr><th>Tipo</th><th>Descripción</th><th>Label GitHub</th></tr></thead>
+      <tbody>
+        <tr><td><strong>User Story</strong></td><td>Funcionalidad desde la perspectiva del usuario final</td><td><span class="gh-label gh-label-blue">type:user-story</span></td></tr>
+        <tr><td><strong>Epic</strong></td><td>User Story grande que se divide en varias Stories</td><td><span class="gh-label gh-label-purple">type:epic</span></td></tr>
+        <tr><td><strong>Bug</strong></td><td>Defecto en el comportamiento del sistema</td><td><span class="gh-label gh-label-red">type:bug</span></td></tr>
+        <tr><td><strong>Technical Debt</strong></td><td>Trabajo técnico necesario pero no visible al usuario</td><td><span class="gh-label gh-label-orange">type:tech-debt</span></td></tr>
+        <tr><td><strong>Spike</strong></td><td>Investigación técnica o de negocio para reducir riesgo</td><td><span class="gh-label gh-label-yellow">type:spike</span></td></tr>
+        <tr><td><strong>Improvement</strong></td><td>Mejora de funcionalidad existente</td><td><span class="gh-label gh-label-green">type:improvement</span></td></tr>
+        <tr><td><strong>Infrastructure</strong></td><td>Trabajo de infraestructura, DevOps, CI/CD</td><td><span class="gh-label gh-label-gray">type:infra</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>🔧 Refinamiento del Product Backlog (PBR)</h3>
+    <p>El <strong>Product Backlog Refinement</strong> es la actividad de desglosar, clarificar y estimar los PBIs. No es un evento oficial de Scrum, sino una actividad continua. Los Developers no deben dedicar más del <strong>10% de su tiempo</strong> al refinamiento. El PO lidera la sesión con apoyo del equipo.</p>
+
+    <div class="callout callout-blue">
+      <span class="callout-icon">💡</span>
+      <div class="callout-content">
+        <strong>INVEST criteria para User Stories:</strong> <strong>I</strong>ndependiente, <strong>N</strong>egociable, <strong>V</strong>aluable, <strong>E</strong>stimable, <strong>S</strong>mall, <strong>T</strong>estable. Cada Story debería cumplir estos 6 criterios antes de entrar al Sprint.
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── SPRINT BACKLOG ─────────────────── -->
+  <section class="section" id="sprint-backlog">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 013 · feat: Sprint Backlog — el plan del Sprint</span>
+    </div>
+    <h2>Sprint Backlog <span class="h2-badge">Artefacto</span></h2>
+
+    <p>El Sprint Backlog está compuesto por: el <strong>Sprint Goal</strong> (por qué), el conjunto de PBIs seleccionados (qué), y el plan de acción (cómo). Es un plan creado por y para los Developers. Su compromiso asociado es el <strong>Sprint Goal</strong>.</p>
+
+    <p>El Sprint Backlog es altamente visible, en tiempo real: refleja todo el trabajo que los Developers identifican como necesario para alcanzar el Sprint Goal. Se actualiza durante todo el Sprint conforme se aprende más. Solo los Developers pueden cambiar el Sprint Backlog durante el Sprint.</p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#58a6ff;"></span>
+          <span>github-projects-sprint-board.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">## Configuración GitHub Projects para Sprint Backlog</span>
+
+<span class="k">Columnas del tablero Kanban:</span>
+  📋 <span class="n">Product Backlog</span>   → Issues priorizados sin Sprint asignado
+  🗓️ <span class="n">Sprint Backlog</span>   → Issues seleccionados para este Sprint
+  🔄 <span class="n">In Progress</span>    → Issues con PR abierta o en desarrollo activo
+  👀 <span class="n">In Review</span>     → PR abierta, pendiente de code review
+  🧪 <span class="n">Testing</span>       → PR aprobada, en QA / staging
+  ✅ <span class="n">Done</span>          → Issue cerrado, DoD cumplida
+
+<span class="k">Campos custom recomendados en GitHub Projects:</span>
+  - <span class="v">Story Points</span>  → Number (1, 2, 3, 5, 8, 13)
+  - <span class="v">Sprint</span>       → Iteration field (vinculado a Milestones)
+  - <span class="v">Priority</span>     → Single select: Critical / High / Medium / Low
+  - <span class="v">Type</span>         → Single select: Bug / Story / Epic / Spike / Infra
+  - <span class="v">Blocked By</span>   → Text (ID de Issue bloqueante)
+
+<span class="k">Automatizaciones (GitHub Projects Workflows):</span>
+  - Issue abierto → columna <span class="s">Product Backlog</span> automáticamente
+  - PR abierta → Issue vinculado → columna <span class="s">In Review</span>
+  - PR mergeada → Issue vinculado → columna <span class="s">Done</span> + Issue cerrado
+  - Issue cerrado manualmente → columna <span class="s">Done</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── INCREMENTO & DoD ─────────────────── -->
+  <section class="section" id="incremento">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 014 · feat: Incremento y Definition of Done</span>
+    </div>
+    <h2>Incremento & Definition of Done <span class="h2-badge">Artefacto</span></h2>
+
+    <p>Un Incremento es un peldaño concreto hacia el Product Goal. Cada Incremento es aditivo a todos los Incrementos anteriores y verificado, de modo que todos funcionan juntos. Para aportar valor, el Incremento debe ser utilizable. Puede haber múltiples Incrementos en un Sprint.</p>
+
+    <p>La <strong>Definition of Done (DoD)</strong> es la descripción formal del estado del Incremento requerido para cumplir las medidas de calidad. Si un PBI no cumple la DoD, no puede ser parte del Incremento y debe regresar al Product Backlog. El compromiso del Incremento es la DoD.</p>
+
+    <h3>📋 Ejemplo de Definition of Done</h3>
+    <div class="artifact-box">
+      <div class="artifact-box-header">
+        <span>📜</span>
+        <span>Definition of Done — Acme Web App v3</span>
+        <span class="tag tag-green" style="margin-left:auto;">v2.1 · Vigente</span>
+      </div>
+      <ul class="checklist" style="margin:16px;margin-top:12px;">
+        <li><span class="check-icon">✅</span>Código revisado por al menos 1 Developer en Pull Request</li>
+        <li><span class="check-icon">✅</span>Tests unitarios escritos y pasando (cobertura ≥ 80%)</li>
+        <li><span class="check-icon">✅</span>Tests de integración pasando en CI (GitHub Actions)</li>
+        <li><span class="check-icon">✅</span>Sin errores de linting (ESLint / Flake8 / Pylint)</li>
+        <li><span class="check-icon">✅</span>Desplegado en entorno de staging y verificado manualmente</li>
+        <li><span class="check-icon">✅</span>Documentación actualizada (README / API docs / docstrings)</li>
+        <li><span class="check-icon">✅</span>Criterios de aceptación del Issue verificados y marcados</li>
+        <li><span class="check-icon">✅</span>Issue cerrado y etiquetado con <code>status:done</code></li>
+        <li><span class="check-icon">✅</span>PR mergeada a rama <code>main</code> o <code>develop</code> según gitflow</li>
+        <li><span class="check-icon">✅</span>Sin deuda técnica nueva no registrada como Issue</li>
+      </ul>
+    </div>
+
+    <div class="diff-block">
+      <div class="diff-header">diff — definition-of-done.md (Sprint 06 → Sprint 07)</div>
+      <div class="diff-line context"><span class="diff-sign"> </span>  Tests unitarios escritos y pasando (cobertura ≥ 80%)</div>
+      <div class="diff-line remove"><span class="diff-sign">−</span>  Revisión manual de accesibilidad WCAG 2.1 AA</div>
+      <div class="diff-line add"><span class="diff-sign">+</span>  Revisión automática de accesibilidad con axe-core en CI</div>
+      <div class="diff-line add"><span class="diff-sign">+</span>  Revisión manual para componentes con interacción compleja</div>
+      <div class="diff-line context"><span class="diff-sign"> </span>  Desplegado en entorno de staging y verificado manualmente</div>
+    </div>
+
+    <div class="callout callout-orange">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-content">
+        <strong>DoD vs. Criterios de Aceptación:</strong> La DoD aplica a todos los Items de todos los Sprints (estándares de calidad universales). Los Criterios de Aceptación son específicos de cada User Story (condiciones funcionales particulares). Un Item debe cumplir ambas cosas para considerarse Done.
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─────────────────── GITHUB SETUP ─────────────────── -->
+  <section class="section" id="github-setup">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 015 · feat: GitHub Scrum — configuración inicial</span>
+    </div>
+    <h2>GitHub Setup para Scrum <span class="h2-badge">GitHub</span></h2>
+
+    <p>Configurar un repositorio GitHub para Scrum requiere definir la estructura de Labels, Milestones, y un GitHub Project conectado al repo. Esta configuración inicial ahorrará horas de fricción durante el trabajo diario.</p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#3fb950;"></span>
+          <span>setup-scrum-repo.sh</span>
+        </div>
+      </div>
+      <pre><code><span class="c">#!/bin/bash</span>
+<span class="c"># Script de inicialización: configura un repo GitHub para Scrum</span>
+<span class="c"># Requiere: gh CLI autenticado, jq</span>
+
+REPO=<span class="v">"owner/mi-producto"</span>
+
+<span class="c">## ── 1. LABELS DE TIPO ──────────────────────────────────</span>
+<span class="s">gh label create</span> "type:user-story"  --color "0075ca" --repo $REPO
+<span class="s">gh label create</span> "type:epic"        --color "6f42c1" --repo $REPO
+<span class="s">gh label create</span> "type:bug"         --color "d73a4a" --repo $REPO
+<span class="s">gh label create</span> "type:tech-debt"   --color "e4e669" --repo $REPO
+<span class="s">gh label create</span> "type:spike"       --color "f9d0c4" --repo $REPO
+<span class="s">gh label create</span> "type:improvement" --color "cfd3d7" --repo $REPO
+<span class="s">gh label create</span> "type:infra"       --color "84b5b0" --repo $REPO
+
+<span class="c">## ── 2. LABELS DE PRIORIDAD ─────────────────────────────</span>
+<span class="s">gh label create</span> "priority:critical" --color "b60205" --repo $REPO
+<span class="s">gh label create</span> "priority:high"     --color "d93f0b" --repo $REPO
+<span class="s">gh label create</span> "priority:medium"   --color "fbca04" --repo $REPO
+<span class="s">gh label create</span> "priority:low"      --color "0e8a16" --repo $REPO
+
+<span class="c">## ── 3. LABELS DE ESTADO ────────────────────────────────</span>
+<span class="s">gh label create</span> "status:blocked"     --color "e11d48" --repo $REPO
+<span class="s">gh label create</span> "status:in-review"   --color "8b5cf6" --repo $REPO
+<span class="s">gh label create</span> "status:done"        --color "16a34a" --repo $REPO
+<span class="s">gh label create</span> "status:wont-fix"    --color "6b7280" --repo $REPO
+
+<span class="c">## ── 4. LABELS DE CEREMONIA ─────────────────────────────</span>
+<span class="s">gh label create</span> "ceremony:planning"     --color "0d419d" --repo $REPO
+<span class="s">gh label create</span> "ceremony:review"       --color "0d419d" --repo $REPO
+<span class="s">gh label create</span> "ceremony:retrospective"--color "0d419d" --repo $REPO
+<span class="s">gh label create</span> "impediment"            --color "ff0000" --repo $REPO
+
+<span class="c">## ── 5. PRIMER MILESTONE (Product Backlog) ──────────────</span>
+<span class="s">gh</span> api repos/$REPO/milestones --method POST \
+  --field title=<span class="v">"Product Backlog"</span> \
+  --field description=<span class="v">"Items pendientes de priorización o sin Sprint"</span>
+
+echo <span class="v">"✅ Repositorio Scrum configurado en $REPO"</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── ISSUES ─────────────────── -->
+  <section class="section" id="github-issues">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 016 · feat: Issues como PBIs</span>
+    </div>
+    <h2>GitHub Issues como PBIs <span class="h2-badge">GitHub</span></h2>
+
+    <p>En GitHub, cada <strong>Issue</strong> representa un Product Backlog Item. La riqueza de los Issues en GitHub permite implementar directamente la gestión del backlog sin herramientas externas.</p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#f78166;"></span>
+          <span>.github/ISSUE_TEMPLATE/user-story.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">---</span>
+<span class="h">name: 📖 User Story</span>
+<span class="h">about: Nueva funcionalidad desde la perspectiva del usuario</span>
+<span class="h">labels: type:user-story</span>
+<span class="c">---</span>
+
+<span class="k">## Historia de Usuario</span>
+
+<span class="k">Como</span> [tipo de usuario],
+<span class="k">quiero</span> [acción / funcionalidad],
+<span class="k">para que</span> [beneficio / valor de negocio].
+
+<span class="k">## Criterios de Aceptación (Gherkin)</span>
+
+```gherkin
+<span class="s">Feature:</span> [Nombre de la feature]
+
+  <span class="s">Scenario:</span> [Caso principal]
+    <span class="k">Given</span> [contexto inicial]
+    <span class="k">When</span>  [acción del usuario]
+    <span class="k">Then</span>  [resultado esperado]
+
+  <span class="s">Scenario:</span> [Caso de error]
+    <span class="k">Given</span> [contexto de error]
+    <span class="k">When</span>  [acción inválida]
+    <span class="k">Then</span>  [mensaje de error o comportamiento]
+```
+
+<span class="k">## Definition of Done</span>
+- [ ] Tests unitarios ≥ 80% cobertura
+- [ ] PR aprobada por al menos 1 reviewer
+- [ ] Desplegado en staging y verificado
+- [ ] Documentación actualizada
+- [ ] Criterios de aceptación verificados
+
+<span class="k">## Story Points</span>
+_[Estimar con el equipo en Planning / Refinement]_
+
+<span class="k">## Notas técnicas / dependencias</span>
+_Depends on: #_
+_Blocked by: #_</code></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#d29922;"></span>
+          <span>.github/ISSUE_TEMPLATE/bug-report.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">---</span>
+<span class="h">name: 🐛 Bug Report</span>
+<span class="h">about: Reportar comportamiento incorrecto del sistema</span>
+<span class="h">labels: type:bug</span>
+<span class="c">---</span>
+
+<span class="k">## Descripción del bug</span>
+[Descripción clara y concisa del problema]
+
+<span class="k">## Pasos para reproducir</span>
+1. Ir a '...'
+2. Hacer click en '...'
+3. Observar error
+
+<span class="k">## Comportamiento esperado</span>
+[Qué debería pasar]
+
+<span class="k">## Comportamiento actual</span>
+[Qué pasa realmente]
+
+<span class="k">## Entorno</span>
+- OS: [ej. Ubuntu 24.04]
+- Browser: [ej. Chrome 124]
+- Versión: [ej. v2.1.3]
+
+<span class="k">## Evidencia</span>
+[Screenshots, logs, stack traces]
+
+<span class="k">## Severidad</span>
+- [ ] 🔴 Crítico (sistema caído / data loss)
+- [ ] 🟠 Alto (funcionalidad principal rota)
+- [ ] 🟡 Medio (workaround disponible)
+- [ ] 🟢 Bajo (cosmético / UX)</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── LABELS & MILESTONES ─────────────────── -->
+  <section class="section" id="github-labels">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 017 · feat: Labels y Milestones estratégicos</span>
+    </div>
+    <h2>Labels & Milestones <span class="h2-badge">GitHub</span></h2>
+
+    <h3>🏷️ Sistema de Labels completo</h3>
+    <table>
+      <thead><tr><th>Categoría</th><th>Labels</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Tipo</strong></td>
+          <td>
+            <span class="gh-label gh-label-blue">type:user-story</span>
+            <span class="gh-label gh-label-purple">type:epic</span>
+            <span class="gh-label gh-label-red">type:bug</span>
+            <span class="gh-label gh-label-orange">type:tech-debt</span>
+            <span class="gh-label gh-label-yellow">type:spike</span>
+          </td>
+          <td>Clasificación del PBI. Facilita filtros en Projects y dashboards.</td>
+        </tr>
+        <tr>
+          <td><strong>Prioridad</strong></td>
+          <td>
+            <span class="gh-label gh-label-red">priority:critical</span>
+            <span class="gh-label gh-label-orange">priority:high</span>
+            <span class="gh-label gh-label-yellow">priority:medium</span>
+            <span class="gh-label gh-label-green">priority:low</span>
+          </td>
+          <td>El PO actualiza después de cada Refinement. Orienta el Sprint Planning.</td>
+        </tr>
+        <tr>
+          <td><strong>Estado</strong></td>
+          <td>
+            <span class="gh-label gh-label-red">status:blocked</span>
+            <span class="gh-label gh-label-purple">status:in-review</span>
+            <span class="gh-label gh-label-green">status:done</span>
+            <span class="gh-label gh-label-gray">status:wont-fix</span>
+          </td>
+          <td>Estado actual del Issue. Complementa las columnas del tablero Projects.</td>
+        </tr>
+        <tr>
+          <td><strong>Ceremonia</strong></td>
+          <td>
+            <span class="gh-label gh-label-blue">ceremony:planning</span>
+            <span class="gh-label gh-label-blue">ceremony:review</span>
+            <span class="gh-label gh-label-blue">ceremony:retrospective</span>
+          </td>
+          <td>Issues que documentan ceremonias Scrum (actas, action items, etc).</td>
+        </tr>
+        <tr>
+          <td><strong>Especial</strong></td>
+          <td>
+            <span class="gh-label gh-label-red">impediment</span>
+            <span class="gh-label gh-label-pink">stakeholder-feedback</span>
+            <span class="gh-label gh-label-green">process-improvement</span>
+          </td>
+          <td>Labels operativos del SM y PO para gestión del proceso.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>🎯 Estructura de Milestones</h3>
+    <table>
+      <thead><tr><th>Milestone</th><th>Propósito</th><th>Due Date</th></tr></thead>
+      <tbody>
+        <tr><td><code>Product Backlog</code></td><td>Items sin Sprint asignado, en espera de priorización</td><td>Sin fecha</td></tr>
+        <tr><td><code>Sprint 01 · 2025-W01</code></td><td>Contenedor del Sprint 1</td><td>Último día del Sprint</td></tr>
+        <tr><td><code>Sprint 02 · 2025-W03</code></td><td>Contenedor del Sprint 2</td><td>Último día del Sprint</td></tr>
+        <tr><td><code>Q1 Release</code></td><td>Hito de release al final del trimestre</td><td>31 Mar</td></tr>
+        <tr><td><code>v2.0.0</code></td><td>Versión major del producto</td><td>Fecha objetivo</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ─────────────────── GITHUB PROJECTS ─────────────────── -->
+  <section class="section" id="github-projects">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 018 · feat: GitHub Projects v2 — tablero Scrum</span>
+    </div>
+    <h2>GitHub Projects v2 <span class="h2-badge">GitHub</span></h2>
+
+    <p>GitHub Projects (v2) es una herramienta potente que va más allá de un simple tablero Kanban: permite vistas de tabla, roadmap, y gráficos de burndown con campos customizables. Es la herramienta central para gestionar el Sprint Backlog y el Product Backlog en GitHub.</p>
+
+    <h3>📊 Vistas recomendadas para Scrum</h3>
+    <table>
+      <thead><tr><th>Vista</th><th>Tipo</th><th>Propósito</th><th>Grupo/Filtro</th></tr></thead>
+      <tbody>
+        <tr><td><strong>🏃 Sprint Board</strong></td><td>Kanban</td><td>Trabajo del Sprint actual</td><td>Milestone = Sprint actual</td></tr>
+        <tr><td><strong>📋 Product Backlog</strong></td><td>Tabla</td><td>Priorización completa</td><td>Sin Milestone + ordenado por Priority</td></tr>
+        <tr><td><strong>🗺️ Roadmap</strong></td><td>Roadmap</td><td>Planificación a largo plazo</td><td>Agrupado por Milestone/Quarter</td></tr>
+        <tr><td><strong>📈 Burndown</strong></td><td>Insight</td><td>Progreso del Sprint</td><td>Issues cerrados/total por fecha</td></tr>
+        <tr><td><strong>🐛 Bugs</strong></td><td>Tabla</td><td>Seguimiento de defectos</td><td>Label = type:bug, agrupado por Priority</td></tr>
+      </tbody>
+    </table>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#58a6ff;"></span>
+          <span>github-projects-graphql.js</span>
+        </div>
+      </div>
+      <pre><code><span class="c">// Crear un Sprint view filtrado por Milestone con GitHub GraphQL API</span>
+<span class="c">// Útil para automatizar la configuración del tablero</span>
+
+<span class="k">const</span> query = <span class="v">`
+  mutation AddProjectView {
+    addProjectV2View(input: {
+      projectId: "PVT_xxxx",
+      name: "Sprint 07 Board",
+      layout: BOARD_LAYOUT
+    }) {
+      projectView {
+        id
+        name
+        layout
+      }
+    }
+  }
+`</span>;
+
+<span class="c">// Obtener todos los Items del Sprint actual</span>
+<span class="k">const</span> getSprintItems = <span class="v">`
+  query SprintItems($projectId: ID!, $milestone: String!) {
+    node(id: $projectId) {
+      ... on ProjectV2 {
+        items(first: 50) {
+          nodes {
+            id
+            fieldValues(first: 8) {
+              nodes {
+                ... on ProjectV2ItemFieldTextValue { text }
+                ... on ProjectV2ItemFieldNumberValue { number }
+                ... on ProjectV2ItemFieldSingleSelectValue { name }
+                ... on ProjectV2ItemFieldIterationValue { title }
+              }
+            }
+            content {
+              ... on Issue {
+                title number state
+                milestone { title }
+                labels(first: 5) { nodes { name } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`</span>;</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── BRANCHES & PRs ─────────────────── -->
+  <section class="section" id="github-branches">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 019 · feat: Git branching strategy + PR workflow Scrum</span>
+    </div>
+    <h2>Branches & Pull Requests <span class="h2-badge">GitHub</span></h2>
+
+    <h3>🌿 Estrategia de Branches para Scrum</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#3fb950;"></span>
+          <span>git-branching-scrum.sh</span>
+        </div>
+      </div>
+      <pre><code><span class="c">## Convención de nombres de branches</span>
+<span class="c">## Formato: {tipo}/{sprint-id}/{issue-id}-{descripcion-corta}</span>
+
+<span class="c"># Feature (User Story)</span>
+<span class="s">git checkout</span> -b feature/sp07/42-oauth-login
+
+<span class="c"># Bug fix</span>
+<span class="s">git checkout</span> -b fix/sp07/45-null-pointer-auth
+
+<span class="c"># Technical debt / refactor</span>
+<span class="s">git checkout</span> -b refactor/sp07/48-extract-auth-service
+
+<span class="c"># Spike / investigación</span>
+<span class="s">git checkout</span> -b spike/sp07/50-oauth-provider-research
+
+<span class="c"># Hotfix urgente (fuera del Sprint)</span>
+<span class="s">git checkout</span> -b hotfix/critical-session-expiry
+
+<span class="c">## Estructura de ramas principales</span>
+main         <span class="c">← producción, solo merges desde develop o hotfixes</span>
+develop      <span class="c">← integración, target de los PRs del Sprint</span>
+feature/...  <span class="c">← trabajo del Sprint, vida corta (≤ 1 Sprint)</span>
+hotfix/...   <span class="c">← fix urgente de producción, merge a main + develop</span>
+
+<span class="c">## Al crear el branch, vincular con el Issue de GitHub</span>
+<span class="c"># En la descripción del PR incluir: "Closes #42"</span>
+<span class="c"># GitHub cerrará automáticamente el Issue al mergear el PR</span></code></pre>
+    </div>
+
+    <h3>🔀 Template de Pull Request</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#bc8cff;"></span>
+          <span>.github/pull_request_template.md</span>
+        </div>
+      </div>
+      <pre><code><span class="k">## Descripción</span>
+[Descripción concisa de los cambios. ¿Qué problema resuelve? ¿Por qué se hace así?]
+
+<span class="k">## Issue relacionado</span>
+Closes #[número de Issue]
+
+<span class="k">## Tipo de cambio</span>
+- [ ] 🐛 Bug fix (cambio no-breaking que corrige un defecto)
+- [ ] ✨ Nueva feature (cambio no-breaking que añade funcionalidad)
+- [ ] 💥 Breaking change (fix o feature que rompe funcionalidad existente)
+- [ ] 🔧 Refactor (cambio que no añade features ni corrige bugs)
+- [ ] 📝 Documentación
+
+<span class="k">## Definition of Done — Checklist</span>
+- [ ] ✅ Tests unitarios escritos y pasando localmente
+- [ ] ✅ `npm test` / `pytest` pasa sin errores
+- [ ] ✅ Linting sin errores (`npm run lint` / `flake8`)
+- [ ] ✅ Funcionalidad probada manualmente en local
+- [ ] ✅ Documentación actualizada si aplica
+- [ ] ✅ No hay console.log / print de debug olvidados
+- [ ] ✅ Variables de entorno nuevas documentadas en .env.example
+
+<span class="k">## Screenshots (si aplica UI)</span>
+| Antes | Después |
+|-------|---------|
+| [img] | [img]   |
+
+<span class="k">## Notas para el reviewer</span>
+[Cualquier contexto adicional, puntos de atención, decisiones de diseño]</code></pre>
+    </div>
+
+    <h3>⚙️ Branch Protection Rules</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#e3b341;"></span>
+          <span>branch-protection-settings.json</span>
+        </div>
+      </div>
+      <pre><code>{
+  <span class="k">"branch"</span>: <span class="v">"main"</span>,
+  <span class="k">"protection_rules"</span>: {
+    <span class="k">"require_pull_request_reviews"</span>: {
+      <span class="k">"required_approving_review_count"</span>: <span class="v">1</span>,
+      <span class="k">"dismiss_stale_reviews"</span>: <span class="v">true</span>
+    },
+    <span class="k">"require_status_checks"</span>: {
+      <span class="k">"contexts"</span>: [<span class="v">"tests"</span>, <span class="v">"lint"</span>, <span class="v">"build"</span>],
+      <span class="k">"strict"</span>: <span class="v">true</span>
+    },
+    <span class="k">"enforce_admins"</span>: <span class="v">false</span>,
+    <span class="k">"restrict_pushes"</span>: <span class="v">true</span>,
+    <span class="k">"require_linear_history"</span>: <span class="v">true</span>,
+    <span class="k">"allow_force_pushes"</span>: <span class="v">false</span>
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─────────────────── ESTIMACIÓN ─────────────────── -->
+  <section class="section" id="estimacion">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 020 · feat: estimación ágil — Story Points y técnicas</span>
+    </div>
+    <h2>Estimación Ágil <span class="h2-badge">Técnica</span></h2>
+
+    <p>La estimación en Scrum no busca predecir tiempos exactos sino calibrar el esfuerzo relativo entre Items y ayudar al equipo a seleccionar un volumen razonable de trabajo para el Sprint. Los <strong>Story Points</strong> son la unidad más común, pero no la única válida.</p>
+
+    <h3>🃏 Planning Poker</h3>
+    <p>Cada Developer vota simultáneamente (sin influencia mutua) su estimación del esfuerzo de un PBI usando la secuencia Fibonacci modificada: <strong>0, 1, 2, 3, 5, 8, 13, 21, ?, ☕</strong>. Las divergencias grandes (ej. un Developer vota 2 y otro 13) generan la conversación más valiosa: revelan distintos entendimientos del trabajo.</p>
+
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="metric-value" style="color:var(--accent-green);">1–2</div>
+        <div class="metric-label">Story trivial<br>Horas, bien entendida</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" style="color:var(--accent-blue);">3–5</div>
+        <div class="metric-label">Story estándar<br>1–2 días, claro</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" style="color:var(--accent-orange);">8</div>
+        <div class="metric-label">Story grande<br>Considerar dividir</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" style="color:var(--accent-red);">13+</div>
+        <div class="metric-label">Epic / Spike<br>Debe dividirse antes del Sprint</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" style="color:var(--text-muted);">?</div>
+        <div class="metric-label">Demasiado incierta<br>Necesita Spike previo</div>
+      </div>
+    </div>
+
+    <h3>👕 T-Shirt Sizing</h3>
+    <p>Alternativa más rápida al Planning Poker para el refinamiento inicial. Categorías: <strong>XS, S, M, L, XL, XXL</strong>. Útil para estimar rápidamente grandes cantidades de Items en el Product Backlog sin entrar en detalles.</p>
+
+    <h3>📈 Velocity</h3>
+    <p>La <strong>velocity</strong> es el promedio de Story Points completados por el equipo en los últimos 3–5 Sprints. Es la base para seleccionar el volumen de trabajo en el Sprint Planning. No es una métrica de productividad individual ni debe usarse para comparar equipos.</p>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#3fb950;"></span>
+          <span>velocity-tracker.py</span>
+        </div>
+      </div>
+      <pre><code><span class="c"># Calcular velocity desde GitHub API (Issues cerrados con Story Points)</span>
+<span class="k">import</span> requests, statistics
+
+<span class="k">def</span> <span class="n">get_velocity</span>(repo, token, sprints=5):
+    headers = {<span class="v">"Authorization"</span>: <span class="v">f"token {token}"</span>}
+    velocity_per_sprint = []
+
+    <span class="c"># Obtener Milestones cerrados (Sprints completados)</span>
+    milestones_url = <span class="v">f"https://api.github.com/repos/{repo}/milestones"</span>
+    resp = requests.get(milestones_url, headers=headers,
+                        params={<span class="v">"state"</span>: <span class="v">"closed"</span>, <span class="v">"per_page"</span>: sprints})
+    milestones = resp.json()
+
+    <span class="k">for</span> ms <span class="k">in</span> milestones[:sprints]:
+        <span class="c"># Issues cerrados del Sprint con label que contiene SP</span>
+        issues_url = <span class="v">f"https://api.github.com/repos/{repo}/issues"</span>
+        issues = requests.get(issues_url, headers=headers, params={
+            <span class="v">"milestone"</span>: ms[<span class="v">"number"</span>], <span class="v">"state"</span>: <span class="v">"closed"</span>
+        }).json()
+
+        sp_total = sum(
+            <span class="n">extract_story_points</span>(issue)
+            <span class="k">for</span> issue <span class="k">in</span> issues
+            <span class="k">if</span> <span class="n">extract_story_points</span>(issue) > 0
+        )
+        velocity_per_sprint.append(sp_total)
+        print(<span class="v">f"Sprint {ms['title']}: {sp_total} SP"</span>)
+
+    avg = statistics.mean(velocity_per_sprint) <span class="k">if</span> velocity_per_sprint <span class="k">else</span> 0
+    print(<span class="v">f"\n📊 Velocity promedio ({sprints} Sprints): {avg:.1f} SP"</span>)
+    <span class="k">return</span> avg</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── MÉTRICAS ─────────────────── -->
+  <section class="section" id="metricas">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 021 · feat: métricas Scrum y burndown chart</span>
+    </div>
+    <h2>Métricas & Burndown <span class="h2-badge">Analytics</span></h2>
+
+    <h3>📊 Métricas de flujo clave</h3>
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="metric-value">Velocity</div>
+        <div class="metric-label">SP completados / Sprint<br>Promedio últimos 3–5 Sprints</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value">CFD</div>
+        <div class="metric-label">Cumulative Flow Diagram<br>Cuellos de botella visibles</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value">Lead Time</div>
+        <div class="metric-label">Issue abierto → cerrado<br>Tiempo total de ciclo</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value">Cycle Time</div>
+        <div class="metric-label">In Progress → Done<br>Tiempo activo de desarrollo</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value">Defect Rate</div>
+        <div class="metric-label">Bugs / SP completados<br>Indicador de calidad</div>
+      </div>
+    </div>
+
+    <h3>📉 Burndown Chart</h3>
+    <p>El Burndown Chart muestra el trabajo pendiente (Story Points o Issue count) a lo largo del Sprint. La línea ideal desciende linealmente desde el total de SP al inicio hasta 0 en el último día. La línea real revela el patrón de trabajo del equipo.</p>
+
+    <table>
+      <thead><tr><th>Patrón Burndown</th><th>Señal</th><th>Acción</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Flat al inicio, baja al final</strong></td><td>El equipo trabaja en "mini-cascada" interna</td><td>Fomentar integración continua y entregas incrementales</td></tr>
+        <tr><td><strong>Por encima de la línea ideal</strong></td><td>Trabajo subestimado o impedimentos</td><td>SM investiga bloqueos; PO revisa alcance</td></tr>
+        <tr><td><strong>Por debajo de la línea ideal</strong></td><td>Trabajo sobreestimado; capacidad libre</td><td>PO propone Items del backlog para añadir</td></tr>
+        <tr><td><strong>Línea plana en el medio</strong></td><td>Bloqueadores serios no resueltos</td><td>SM escala impedimento inmediatamente</td></tr>
+        <tr><td><strong>Sube antes de bajar</strong></td><td>Se está añadiendo trabajo al Sprint</td><td>¿El Sprint Goal cambió? Evaluar con PO</td></tr>
+      </tbody>
+    </table>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#58a6ff;"></span>
+          <span>burndown-github-actions.yml</span>
+        </div>
+      </div>
+      <pre><code><span class="c"># GitHub Action para actualizar burndown automáticamente</span>
+<span class="k">name:</span> Sprint Burndown Tracker
+
+<span class="k">on:</span>
+  <span class="k">issues:</span>
+    <span class="k">types:</span> [opened, closed, reopened]
+  <span class="k">schedule:</span>
+    - <span class="k">cron:</span> <span class="v">'0 9 * * 1-5'</span>   <span class="c"># Lunes-Viernes a las 9am</span>
+
+<span class="k">jobs:</span>
+  <span class="k">update-burndown:</span>
+    <span class="k">runs-on:</span> ubuntu-latest
+    <span class="k">steps:</span>
+      - <span class="k">uses:</span> actions/checkout@v4
+      - <span class="k">name:</span> Get Sprint Issues
+        <span class="k">env:</span>
+          <span class="k">GH_TOKEN:</span> <span class="v">${{ secrets.GITHUB_TOKEN }}</span>
+        <span class="k">run:</span> <span class="v">|</span>
+          <span class="c"># Obtener Issues del Sprint Milestone actual</span>
+          OPEN=$(gh issue list --milestone "Sprint-Current" \
+                  --state open --json number | jq length)
+          CLOSED=$(gh issue list --milestone "Sprint-Current" \
+                    --state closed --json number | jq length)
+          TOTAL=$((OPEN + CLOSED))
+
+          <span class="c"># Calcular % completado</span>
+          PCT=$(echo "scale=1; $CLOSED * 100 / $TOTAL" | bc)
+          echo "Sprint Progress: $CLOSED/$TOTAL Issues ($PCT%)"
+
+          <span class="c"># Actualizar badge en README (via shields.io o similar)</span>
+          echo "SPRINT_PROGRESS=$PCT" >> $GITHUB_ENV</code></pre>
+    </div>
+  </section>
+
+  <!-- ─────────────────── USER STORIES ─────────────────── -->
+  <section class="section" id="user-stories">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 022 · feat: User Stories — redacción y splitting</span>
+    </div>
+    <h2>User Stories <span class="h2-badge">Técnica</span></h2>
+
+    <p>Una User Story es una descripción informal de una funcionalidad desde la perspectiva del usuario final. No es un documento de requisitos completo: es una promesa de conversación. El valor está en el diálogo que genera, no en el texto en sí.</p>
+
+    <h3>📝 Formato estándar</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#3fb950;"></span>
+          <span>formato-user-story.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">## Formato básico (Connextra)</span>
+<span class="k">Como</span> [Rol del usuario],
+<span class="k">quiero</span> [Acción / Necesidad],
+<span class="k">para que</span> [Beneficio / Valor].
+
+<span class="c">## Ejemplo real</span>
+<span class="k">Como</span> usuario registrado,
+<span class="k">quiero</span> poder iniciar sesión con mi cuenta de Google,
+<span class="k">para que</span> no tenga que recordar otra contraseña.
+
+<span class="c">## Criterios de Aceptación (Given-When-Then)</span>
+<span class="k">Given</span> que el usuario está en la página de login
+<span class="k">When</span>  hace click en "Iniciar sesión con Google"
+<span class="k">Then</span>  se redirige a la pantalla de autenticación de Google
+<span class="k">And</span>   tras autenticarse, se redirige al dashboard con sesión activa
+
+<span class="k">Given</span> que el usuario ya tiene cuenta local con el mismo email
+<span class="k">When</span>  intenta login con Google
+<span class="k">Then</span>  se vinculan las cuentas automáticamente con mensaje informativo</code></pre>
+    </div>
+
+    <h3>✂️ Técnicas de Story Splitting</h3>
+    <p>Cuando una Story es demasiado grande para un Sprint (típicamente > 8 SP), debe dividirse. Estas son las técnicas más efectivas:</p>
+
+    <table>
+      <thead><tr><th>Técnica</th><th>Cómo dividir</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Por flujo de trabajo</strong></td><td>Cada paso del proceso como Story</td><td>Login → Autenticación → Perfil</td></tr>
+        <tr><td><strong>Por variación de datos</strong></td><td>Un tipo de dato por Story</td><td>Login con email / con Google / con GitHub</td></tr>
+        <tr><td><strong>Por regla de negocio</strong></td><td>Cada regla como una Story</td><td>Descuento normal / descuento VIP / sin descuento</td></tr>
+        <tr><td><strong>Por rendimiento</strong></td><td>Funcionalidad básica + optimización</td><td>Login funcional / Login con refresh token</td></tr>
+        <tr><td><strong>Por Spike</strong></td><td>Investigación separada del desarrollo</td><td>Investigar OAuth providers / Implementar OAuth</td></tr>
+        <tr><td><strong>Happy path primero</strong></td><td>Flujo ideal + casos de error</td><td>Login exitoso / Login fallido / Cuenta bloqueada</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ─────────────────── ANTI-PATRONES ─────────────────── -->
+  <section class="section" id="antipatrones">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 023 · fix: anti-patrones y cómo corregirlos</span>
+    </div>
+    <h2>Anti-patrones Scrum <span class="h2-badge">⚠️ Evitar</span></h2>
+
+    <p>Los anti-patrones son prácticas que parecen razonables pero degradan la efectividad de Scrum. Conocerlos permite identificarlos temprano y corregirlos antes de que se institucionalicen.</p>
+
+    <div class="antipattern-list">
+      <div class="antipattern-item">
+        <div class="ap-name">🧟 "Scrum Zombie" — Rituales sin espíritu</div>
+        <div class="ap-desc">El equipo hace todas las ceremonias mecánicamente pero sin comprensión real. Daily se convierte en status report, Planning en repartición de tareas, Retro en queja sin acción.</div>
+        <div class="ap-fix">✅ Fix: El SM facilita conversaciones profundas. ¿Por qué hacemos esto? ¿Qué valor genera? Si un evento no genera valor, cambiarlo antes de eliminarlo.</div>
+      </div>
+      <div class="antipattern-item">
+        <div class="ap-name">🌊 Sprint Waterfall — Mini-cascada dentro del Sprint</div>
+        <div class="ap-desc">Semana 1: todos en análisis. Semana 2: todos en desarrollo. Semana 3: todos en testing. El Sprint debería producir Incrementos, no fases.</div>
+        <div class="ap-fix">✅ Fix: Definir tareas de cada Issue de principio a fin (diseño + dev + test). Un desarrollador lleva un PBI completo de principio a fin antes de empezar otro.</div>
+      </div>
+      <div class="antipattern-item">
+        <div class="ap-name">📮 Product Owner ausente o por correo</div>
+        <div class="ap-desc">El PO no asiste a las ceremonias, responde dudas con 3 días de retraso, o envía decisiones por email sin explicación. El equipo trabaja con suposiciones erróneas.</div>
+        <div class="ap-fix">✅ Fix: PO comprometido y disponible. Si hay múltiples stakeholders, una sola persona con autoridad de decisión debe ser el PO. El SM debe escalar la indisponibilidad.</div>
+      </div>
+      <div class="antipattern-item">
+        <div class="ap-name">🔑 Scrum Master como Project Manager</div>
+        <div class="ap-desc">El SM asigna tareas en el Planning, pregunta "¿cuándo estará listo?" en el Daily, gestiona el timeline con stakeholders, hace seguimiento individual de developers.</div>
+        <div class="ap-fix">✅ Fix: El SM facilita; el equipo se autoorganiza. Si hay necesidad real de PM, que sea un rol separado o que la organización acepte que el equipo auto-gestionará el timeline.</div>
+      </div>
+      <div class="antipattern-item">
+        <div class="ap-name">🐘 Sprint Backlog inflado — Overcommitment</div>
+        <div class="ap-desc">El equipo acepta más SP de los que puede completar, movido por presión del PO o stakeholders. Resultado: Items sin completar, DoD bajada de bar, equipo quemado.</div>
+        <div class="ap-fix">✅ Fix: Usar velocity histórica real. Reservar 15–20% de capacidad para imprevistos. El PO puede desear más; los Developers deciden qué pueden hacer con calidad.</div>
+      </div>
+      <div class="antipattern-item">
+        <div class="ap-name">🤐 Retrospectiva sin acciones</div>
+        <div class="ap-desc">El equipo identifica problemas en cada Retro pero nunca se compromete con acciones concretas o las acciones nunca se implementan. La Retro se convierte en terapia de grupo sin resultado.</div>
+        <div class="ap-fix">✅ Fix: Máximo 2–3 acciones por Retro, asignadas a personas concretas, con fecha en el próximo Sprint. Revisar acciones del Sprint anterior al inicio de cada Retro.</div>
+      </div>
+      <div class="antipattern-item">
+        <div class="ap-name">🏗️ No hay Definition of Done real</div>
+        <div class="ap-desc">El equipo dice que un Item está "done" cuando el código está escrito, pero sin tests, sin documentación, sin despliegue en staging. La deuda técnica se acumula silenciosamente.</div>
+        <div class="ap-fix">✅ Fix: Definir la DoD formalmente, por escrito, con el equipo. Hacerla visible (pinned en el repo). El SM y el equipo la aplican sin excepciones. Si algo no cumple la DoD, vuelve al backlog.</div>
+      </div>
+      <div class="antipattern-item">
+        <div class="ap-name">⚡ Features sin Sprint Goal coherente</div>
+        <div class="ap-desc">El Sprint Backlog es una colección aleatoria de features sin hilo conductor. Sin Sprint Goal, el equipo no puede tomar decisiones autónomas cuando surgen cambios.</div>
+        <div class="ap-fix">✅ Fix: Cada Sprint tiene un Sprint Goal único y coherente. Si los Items del Sprint no contribuyen al mismo objetivo, el Sprint Planning no está completo.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── ESCALADO ─────────────────── -->
+  <section class="section" id="escalado">
+    <div class="section-commit">
+      <span class="section-commit-dot"></span>
+      <span>commit 024 · feat: Scrum escalado — LeSS, SAFe, Nexus</span>
+    </div>
+    <h2>Scrum Escalado <span class="h2-badge">Avanzado</span></h2>
+
+    <p>Cuando el producto requiere más de un Scrum Team trabajando en paralelo, se necesita un framework de escalado. Scrum fue diseñado para equipos de 3–9 personas; para equipos más grandes existen soluciones específicas.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Framework</th>
+          <th>Equipos</th>
+          <th>Filosofía</th>
+          <th>Complejidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Scrum de Scrums</strong></td>
+          <td>2–5</td>
+          <td>Coordinación mínima entre SM de cada equipo</td>
+          <td>⭐ Baja</td>
+        </tr>
+        <tr>
+          <td><strong>Nexus</strong></td>
+          <td>3–9</td>
+          <td>Extensión oficial de Scrum. Nexus Integration Team para coordinación</td>
+          <td>⭐⭐ Media</td>
+        </tr>
+        <tr>
+          <td><strong>LeSS</strong></td>
+          <td>2–8</td>
+          <td>Large-Scale Scrum. Un único Product Backlog, múltiples equipos, mínima burocracia</td>
+          <td>⭐⭐ Media</td>
+        </tr>
+        <tr>
+          <td><strong>SAFe</strong></td>
+          <td>10–125</td>
+          <td>Scaled Agile Framework. Estructurado, ART (Agile Release Trains), PI Planning</td>
+          <td>⭐⭐⭐⭐ Alta</td>
+        </tr>
+        <tr>
+          <td><strong>Spotify Model</strong></td>
+          <td>Squads/Tribes</td>
+          <td>Squads autónomos + sincronización de Guilds/Chapters. No es Scrum estrictamente.</td>
+          <td>⭐⭐⭐ Media-alta</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-orange">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-content">
+        <strong>Antes de escalar:</strong> La mayoría de las organizaciones escalan Scrum demasiado pronto. Un equipo que no funciona bien en Scrum puro no mejorará añadiendo capas de escalado. Escalar antes de que el Scrum Team base sea maduro multiplica los problemas, no los resuelve.
+      </div>
+    </div>
+
+    <h3>🔗 Scrum Escalado en GitHub</h3>
+    <div class="code-block">
+      <div class="code-block-header">
+        <div class="code-block-lang">
+          <span class="lang-dot" style="background:#bc8cff;"></span>
+          <span>multi-team-github-setup.md</span>
+        </div>
+      </div>
+      <pre><code><span class="c">## Estructura GitHub para múltiples Scrum Teams</span>
+
+<span class="k">Opción A: Mono-repo con Labels de equipo</span>
+  - Un solo repositorio para todos los equipos
+  - Labels: <span class="n">team:frontend</span>, <span class="n">team:backend</span>, <span class="n">team:data</span>
+  - GitHub Projects: una vista por equipo + vista integrada
+  - Milestones compartidos: PI Planning (Program Increment)
+
+<span class="k">Opción B: Multi-repo con GitHub Organization</span>
+  - Repositorio por equipo (frontend/, backend/, data/)
+  - GitHub Organization Projects para coordinación cross-team
+  - Issues de dependencia cross-repo con referencias
+  - GitHub Projects a nivel de Organización para roadmap integrado
+
+<span class="k">Sincronización entre equipos (Nexus-like):</span>
+  - Issue tipo "integration" para dependencias entre equipos
+  - Daily de integración: 15 min entre SM de cada equipo
+  - Sprint Planning coordinado: Product Backlog único compartido
+  - Sprint Review conjunta: todos los equipos al mismo time</code></pre>
+    </div>
+
+    <h3>✅ Checklist de madurez Scrum</h3>
+    <ul class="checklist">
+      <li><span class="check-icon">✅</span>El equipo tiene un Product Owner con autoridad real de decisión sobre prioridades</li>
+      <li><span class="check-icon">✅</span>Todos los Sprints tienen un Sprint Goal claro y coherente</li>
+      <li><span class="check-icon">✅</span>La Definition of Done está escrita, visible y se respeta sin excepciones</li>
+      <li><span class="check-icon">✅</span>El equipo entrega un Incremento potencialmente liberable cada Sprint</li>
+      <li><span class="check-icon">✅</span>Las Retrospectivas generan acciones que se implementan en el siguiente Sprint</li>
+      <li><span class="check-icon">✅</span>El Scrum Master facilita sin microgestionar; el equipo se autoorganiza</li>
+      <li><span class="check-icon">✅</span>La velocity es estable y predecible (varianza < 20% entre Sprints)</li>
+      <li><span class="check-icon">✅</span>Los stakeholders participan activamente en la Sprint Review</li>
+      <li><span class="check-icon">✅</span>El Product Backlog está siempre refinado (top 2–3 Sprints detallados)</li>
+      <li><span class="check-icon">✅</span>Los Developers no reciben tareas de managers fuera del proceso Scrum</li>
+    </ul>
+
+    <div class="callout callout-green" style="margin-top:32px;">
+      <span class="callout-icon">🎓</span>
+      <div class="callout-content">
+        <strong>Recursos adicionales:</strong><br>
+        📖 <em>Scrum Guide 2020</em> — scrumguides.org (gratis, 13 páginas, lectura obligatoria)<br>
+        📖 <em>The Professional Scrum Master</em> — Dave West & James Higashino<br>
+        📖 <em>Scrum: The Art of Doing Twice the Work in Half the Time</em> — Jeff Sutherland<br>
+        🏅 <em>Professional Scrum Master I (PSM I)</em> — Scrum.org (certificación más rigurosa)<br>
+        🏅 <em>Certified Scrum Master (CSM)</em> — Scrum Alliance (más accesible, con formación incluida)
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <div class="divider"></div>
+  <div style="text-align:center;padding:20px 0 40px;">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);">
+      <span class="commit-hash" style="cursor:default;">a3f91d2</span>
+      &nbsp;·&nbsp; Scrum Guide 2020 + GitHub Projects v2 &nbsp;·&nbsp; <span style="color:var(--accent-green);">MIT License</span>
+    </div>
+  </div>
+
+</main>
+
+<!-- SCROLL TO TOP -->
+<div id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+  // Active nav highlighting
+  const sections = document.querySelectorAll('.section[id]');
+  const navItems = document.querySelectorAll('.nav-item');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(item => item.classList.remove('active'));
+        const active = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-10% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Scroll to top button
+  const scrollTop = document.getElementById('scroll-top');
+  window.addEventListener('scroll', () => {
+    scrollTop.classList.toggle('visible', window.scrollY > 400);
+  });
+
+  // Progress bars animation on scroll
+  const bars = document.querySelectorAll('.progress-bar-inner');
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.width = e.target.dataset.pct + '%';
+      }
+    });
+  });
+  bars.forEach(b => barObserver.observe(b));
+</script>
+</body>
+</html>
